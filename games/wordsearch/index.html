@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c1f2e">
+<title>Word Search</title>
+<style>
+  /* ============================================================
+     ROFLO Word Search — self-contained, no AI, no server.
+     Puzzles are generated in the browser from word banks.
+     ============================================================ */
+  :root {
+    --bg: #0c1f2e; --bg-2: #123247; --ink: #fff; --muted: rgba(255,255,255,.6);
+    --edge: rgba(255,255,255,.14); --accent: #2ec7c0; --found: #2ecc77;
+    --sel: #ffcf33;
+    --font: "Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, var(--bg-2), var(--bg) 65%);
+    color: var(--ink); font-family: var(--font); }
+  body { display: flex; flex-direction: column;
+    padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+
+  .home { position: absolute; top: 10px; left: 10px; z-index: 5;
+    width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.35);
+    color: #fff; font-size: 20px; cursor: pointer; display: none; align-items: center; justify-content: center; }
+  .home.on { display: flex; }
+
+  /* ---- Topic picker ---- */
+  #topics { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  #topics h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); letter-spacing: -0.01em; }
+  #topics p { margin: 0; color: var(--muted); }
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px; width: min(640px, 92vw); }
+  .topic { border: 0; border-radius: 20px; padding: 22px 12px; cursor: pointer;
+    font-family: inherit; font-size: 20px; font-weight: 700; color: #06242a;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .topic .ic { font-size: 40px; }
+  .topic:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+
+  /* ---- Game ---- */
+  #game { flex: 1 1 auto; min-height: 0; display: none; gap: 14px; }
+  #game.on { display: flex; }
+  @media (orientation: portrait) { #game { flex-direction: column; } }
+  .board-wrap { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .board { display: grid; gap: 2px; touch-action: none;
+    background: var(--edge); padding: 4px; border-radius: 10px; }
+  .cell { background: var(--bg-2); border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: var(--ink); aspect-ratio: 1; }
+  .cell.sel { background: var(--sel); color: #2a1f00; }
+  .cell.found { background: var(--found); color: #04301b; }
+
+  .side { flex: 0 0 auto; width: 210px; display: flex; flex-direction: column; min-height: 0; }
+  @media (orientation: portrait) { .side { width: auto; } }
+  .side .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .side .head .count { color: var(--muted); font-size: 14px; }
+  .words { flex: 1 1 auto; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; align-content: flex-start; }
+  @media (orientation: portrait) { .words { max-height: 26vh; } }
+  .word { font-size: 18px; font-weight: 700; }
+  .word.done { color: var(--muted); text-decoration: line-through; }
+  .controls { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; font-family: inherit; font-size: 15px; font-weight: 700; padding: 12px; border-radius: 12px;
+    border: 2px solid var(--edge); background: transparent; color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #06242a; border-color: var(--accent); }
+
+  /* ---- Win ---- */
+  #win { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+    align-items: center; justify-content: center; z-index: 10; }
+  #win.on { display: flex; }
+  #win .card { background: var(--bg-2); border: 1px solid var(--edge); border-radius: 22px;
+    padding: 30px; text-align: center; max-width: 320px; }
+  #win .card .big { font-size: 56px; }
+  #win .card h2 { margin: 8px 0 16px; }
+  #win .card .btn { width: 100%; margin-top: 8px; }
+
+  @media (prefers-reduced-motion: reduce) { .topic:active, .cell { transition: none; } }
+</style>
+</head>
+<body>
+  <button class="home" id="home" aria-label="Back home">🏠</button>
+
+  <section id="topics">
+    <h1>Word Search</h1>
+    <p>Pick a topic</p>
+    <div class="topic-grid" id="topicGrid"></div>
+  </section>
+
+  <section id="game">
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="side">
+      <div class="head"><strong id="topicName"></strong><span class="count" id="count"></span></div>
+      <div class="words" id="wordList"></div>
+      <div class="controls">
+        <button class="btn" id="backBtn">Topics</button>
+        <button class="btn primary" id="newBtn">New puzzle</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="win">
+    <div class="card">
+      <div class="big">🎉</div>
+      <h2>You found them all!</h2>
+      <button class="btn primary" id="winAgain">Play again</button>
+      <button class="btn" id="winTopics">Pick a topic</button>
+    </div>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+/* ---- word banks (kid-friendly; letters only) ---- */
+const TOPICS = {
+  Animals: { ic: "🐾", colour: "#ff8a3d", words: ["CAT","DOG","LION","TIGER","BEAR","ZEBRA","HORSE","RABBIT","MONKEY","PANDA","FOX","WOLF","DEER","DUCK","FROG","SNAKE","MOUSE","OTTER","KITTEN","PUPPY","PONY","LUNA","ALFIE","KOALA","PENGUIN","DOLPHIN","GIRAFFE","CAMEL","DONKEY","HAMSTER"] },
+  Space:   { ic: "🚀", colour: "#6c8cff", words: ["STAR","MOON","SUN","PLANET","ROCKET","COMET","MARS","EARTH","SATURN","GALAXY","ORBIT","ALIEN","METEOR","VENUS","PLUTO","NEBULA","COSMOS","JUPITER","MERCURY","MOONBEAM","ASTRO","ECLIPSE"] },
+  Food:    { ic: "🍔", colour: "#ffcf33", words: ["PIZZA","APPLE","BANANA","BREAD","CHEESE","CAKE","PASTA","RICE","SOUP","EGGS","HONEY","MANGO","GRAPE","LEMON","CARROT","POTATO","COOKIE","DONUT","TACO","JELLY","BISCUIT","TOAST","PANCAKE","POPCORN","WAFFLE"] },
+  Nature:  { ic: "🌳", colour: "#2ecc77", words: ["TREE","FLOWER","RIVER","CLOUD","RAIN","GRASS","LEAF","ROCK","OCEAN","BEACH","FOREST","FIELD","POND","RAINBOW","PETALS","ACORN","MEADOW","VALLEY","SUNSHINE","MOUNTAIN"] },
+  Colours: { ic: "🎨", colour: "#c06bff", words: ["RED","BLUE","GREEN","PINK","PURPLE","YELLOW","ORANGE","WHITE","BLACK","BROWN","GOLD","SILVER","VIOLET","INDIGO","MAROON","CORAL","TEAL","LIME"] },
+  Jungle:  { ic: "🐒", colour: "#2ec7c0", words: ["VINE","LEOPARD","PARROT","SNAKE","TIGER","GORILLA","BEETLE","JAGUAR","LIZARD","TOUCAN","SPIDER","ANTS","SLOTH","BAMBOO","FERN","RIVER"] }
+};
+
+const SIZE = 12, WORD_COUNT = 8;
+const DIRS = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,1],[-1,-1]];
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=rand(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+let grid = [], puzzleWords = [], found = new Set(), foundCells = new Set();
+let currentTopic = "";
+let startCell = null, selCells = [];
+
+/* ---- generation (bounded; always terminates) ---- */
+function placeWord(g, word) {
+  for (let t=0; t<150; t++) {
+    const [dr,dc] = DIRS[rand(DIRS.length)];
+    const r0 = rand(SIZE), c0 = rand(SIZE);
+    const rE = r0 + dr*(word.length-1), cE = c0 + dc*(word.length-1);
+    if (rE<0||rE>=SIZE||cE<0||cE>=SIZE) continue;
+    let ok = true;
+    for (let i=0;i<word.length;i++){ const ch=g[r0+dr*i][c0+dc*i]; if (ch && ch!==word[i]){ ok=false; break; } }
+    if (!ok) continue;
+    for (let i=0;i<word.length;i++){ g[r0+dr*i][c0+dc*i]=word[i]; }
+    return true;
+  }
+  return false;
+}
+function generate(topic) {
+  grid = Array.from({length:SIZE}, () => Array(SIZE).fill(""));
+  puzzleWords = [];
+  const cand = shuffle(TOPICS[topic].words.filter(w => w.length <= SIZE));
+  for (const w of cand) { if (puzzleWords.length >= WORD_COUNT) break; if (placeWord(grid, w)) puzzleWords.push(w); }
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) if (!grid[r][c]) grid[r][c]=A[rand(26)];
+  found = new Set(); foundCells = new Set();
+}
+
+/* ---- rendering ---- */
+function cellKey(r,c){ return r+","+c; }
+function renderBoard() {
+  const b = $("#board");
+  b.style.gridTemplateColumns = `repeat(${SIZE}, 1fr)`;
+  // size the board to fit the shorter side of its wrapper
+  b.innerHTML = "";
+  for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) {
+    const d = document.createElement("div");
+    d.className = "cell" + (foundCells.has(cellKey(r,c)) ? " found" : "");
+    d.dataset.r = r; d.dataset.c = c;
+    d.textContent = grid[r][c];
+    b.appendChild(d);
+  }
+  sizeBoard();
+}
+function sizeBoard() {
+  const wrap = document.querySelector(".board-wrap");
+  const b = $("#board");
+  const s = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight)) - 4;
+  if (s > 0) { b.style.width = s + "px"; b.style.height = s + "px"; }
+  const fs = Math.max(11, Math.floor(s / SIZE * 0.5));
+  b.style.fontSize = fs + "px";
+}
+function renderWords() {
+  const list = $("#wordList"); list.innerHTML = "";
+  puzzleWords.forEach(w => {
+    const el = document.createElement("span");
+    el.className = "word" + (found.has(w) ? " done" : "");
+    el.textContent = w;
+    list.appendChild(el);
+  });
+  $("#count").textContent = found.size + " / " + puzzleWords.length;
+}
+
+/* ---- selection ---- */
+function cellFromPoint(x,y){
+  const el = document.elementFromPoint(x,y);
+  if (el && el.classList.contains("cell")) return {r:+el.dataset.r, c:+el.dataset.c};
+  return null;
+}
+function lineCells(a,b){
+  let dr=b.r-a.r, dc=b.c-a.c;
+  const adr=Math.abs(dr), adc=Math.abs(dc);
+  let len;
+  if (adr>2*adc){ dc=0; len=adr; }          // vertical
+  else if (adc>2*adr){ dr=0; len=adc; }     // horizontal
+  else { len=Math.min(adr,adc); dr=Math.sign(dr)*len; dc=Math.sign(dc)*len; } // diagonal
+  const sr=Math.sign(dr), sc=Math.sign(dc);
+  const cells=[];
+  for (let i=0;i<=len;i++){ cells.push({r:a.r+sr*i, c:a.c+sc*i}); }
+  return cells;
+}
+function paintSel(){
+  document.querySelectorAll(".cell.sel").forEach(e=>e.classList.remove("sel"));
+  selCells.forEach(p=>{
+    const el = document.querySelector(`.cell[data-r="${p.r}"][data-c="${p.c}"]`);
+    if (el) el.classList.add("sel");
+  });
+}
+function selString(){ return selCells.map(p=>grid[p.r][p.c]).join(""); }
+
+function onDown(e){
+  const p = cellFromPoint(e.clientX, e.clientY); if (!p) return;
+  startCell = p; selCells = [p]; paintSel();
+  $("#board").setPointerCapture(e.pointerId);
+}
+function onMove(e){
+  if (!startCell) return;
+  const p = cellFromPoint(e.clientX, e.clientY); if (!p) return;
+  selCells = lineCells(startCell, p); paintSel();
+}
+function onUp(){
+  if (!startCell) return;
+  const s = selString(), rev = s.split("").reverse().join("");
+  const hit = puzzleWords.find(w => !found.has(w) && (w===s || w===rev));
+  if (hit) {
+    found.add(hit);
+    selCells.forEach(p=>foundCells.add(cellKey(p.r,p.c)));
+    renderWords();
+  }
+  startCell = null; selCells = []; renderBoard();
+  if (found.size === puzzleWords.length && puzzleWords.length) $("#win").classList.add("on");
+}
+
+/* ---- screens ---- */
+function showTopics(){ $("#game").classList.remove("on"); $("#win").classList.remove("on"); $("#topics").style.display="flex"; }
+function startTopic(topic){
+  currentTopic = topic;
+  generate(topic);
+  $("#topicName").textContent = topic;
+  $("#topics").style.display="none"; $("#win").classList.remove("on"); $("#game").classList.add("on");
+  renderBoard(); renderWords();
+}
+
+/* ---- build topic buttons ---- */
+function buildTopics(){
+  const g = $("#topicGrid"); g.innerHTML="";
+  Object.entries(TOPICS).forEach(([name, t])=>{
+    const b = document.createElement("button");
+    b.className="topic"; b.style.background=t.colour;
+    b.innerHTML = `<span class="ic">${t.ic}</span>${name}`;
+    b.addEventListener("click", ()=>startTopic(name));
+    g.appendChild(b);
+  });
+}
+
+/* ---- wire up ---- */
+buildTopics();
+$("#board").addEventListener("pointerdown", onDown);
+$("#board").addEventListener("pointermove", onMove);
+$("#board").addEventListener("pointerup", onUp);
+$("#board").addEventListener("pointercancel", onUp);
+$("#backBtn").addEventListener("click", showTopics);
+$("#newBtn").addEventListener("click", ()=>startTopic(currentTopic));
+$("#winAgain").addEventListener("click", ()=>startTopic(currentTopic));
+$("#winTopics").addEventListener("click", showTopics);
+window.addEventListener("resize", ()=>{ if ($("#game").classList.contains("on")) sizeBoard(); });
+
+/* ---- home button (navigation contract) ---- */
+(function(){
+  const home = new URLSearchParams(location.search).get("home");
+  if (home){ const b=$("#home"); b.classList.add("on"); b.addEventListener("click", ()=>{ location.href=home; }); }
+})();
+</script>
+</body>
+</html>

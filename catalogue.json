@@ -1,6 +1,7 @@
 {"version":1,"apps":[
   {"id":"biscuit","emoji":"🍪","name":"Biscuit Run","url":"https://s-biscuit-dash.lovable.app/?lite=1"},
   {"id":"draw","emoji":"🎨","name":"Drawing","url":"../draw/index.html"},
+  {"id":"wordsearch","emoji":"🔤","name":"Word Search","url":"https://cdn.jsdelivr.net/gh/samt131/roflo-play@main/games/wordsearch/index.html"},
   {"id":"maths","emoji":"🎸","name":"Rock Stars","url":"roflo://app/com.ttrockstars.app"},
   {"id":"music","emoji":"🎵","name":"Music","url":"../music/index.html"},
   {"id":"msg","emoji":"✉️","name":"Messages","url":""}]}
