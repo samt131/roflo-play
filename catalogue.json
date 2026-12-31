@@ -2,6 +2,7 @@
   {"id":"biscuit","emoji":"🍪","name":"Biscuit Run","url":"https://s-biscuit-dash.lovable.app/?lite=1"},
   {"id":"draw","emoji":"🎨","name":"Drawing","url":"../draw/index.html"},
   {"id":"wordsearch","emoji":"🔤","name":"Word Search","url":"../wordsearch/index.html"},
+  {"id":"noughts","emoji":"⭕","name":"Noughts & Crosses","url":"https://roflo-rematch-rivals.lovable.app/?game=ab552bc7-81ed-430c-ac41-5bbe060f5122"},
   {"id":"camera","emoji":"📷","name":"Camera","url":"../camera/index.html"},
   {"id":"maths","emoji":"🎸","name":"Rock Stars","url":"roflo://app/com.ttrockstars.app"},
   {"id":"music","emoji":"🎵","name":"Music","url":"../music/index.html"},
