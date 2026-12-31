@@ -7,6 +7,7 @@
   {"id":"slide","emoji":"🏰","name":"Sliding Puzzle","url":"https://samt131.github.io/roflo-play/games/slide/index.html"},
   {"id":"knight","emoji":"🐉","name":"Knight vs Dragon","url":"https://samt131.github.io/roflo-play/games/knight/index.html"},
   {"id":"jigsaw","emoji":"🏺","name":"History Jigsaws","url":"https://samt131.github.io/roflo-play/games/jigsaw/index.html"},
+  {"id":"snake","emoji":"🐍","name":"Greedy Snake","url":"https://samt131.github.io/roflo-play/games/snake/index.html"},
   {"id":"camera","emoji":"📷","name":"Camera","url":"../camera/index.html"},
   {"id":"maths","emoji":"🎸","name":"Rock Stars","url":"roflo://app/com.ttrockstars.app"},
   {"id":"music","emoji":"🎵","name":"Music","url":"../music/index.html"},
