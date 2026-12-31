@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10212e">
+<title>History Jigsaws</title>
+<style>
+/* ROFLO History Jigsaws: finish the picture, then tap it for the horrible bits. No server. */
+:root{--me:#c06bff;--font:"Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#10212e radial-gradient(120% 90% at 50% 0,#1d3a4d,#10212e 65%);color:#fff;font-family:var(--font)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;padding:12px}
+.round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);font-size:21px;padding:0;flex:none}
+h1{margin:0;font-size:32px;font-weight:800}
+.big{border-radius:20px;padding:14px 26px;font-size:20px;font-weight:800;background:var(--me);color:#1b1230;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big.soft{background:rgba(255,255,255,.14);color:#fff}
+.pill{border-radius:24px;height:48px;padding:0 18px;background:rgba(255,255,255,.12);font-size:17px;font-weight:700}
+.pill b{color:var(--me)}
+#who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.names{display:flex;gap:22px}
+.names button{width:220px;height:190px;border-radius:28px;font-size:30px;font-weight:800;color:#1b1230;box-shadow:0 7px 0 rgba(0,0,0,.28)}
+.names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+#home{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1}
+#carry{align-self:center;margin-top:10px;padding:10px 24px;font-size:18px;flex:none}
+.pics{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,232px));gap:16px 20px;align-content:safe center;justify-content:center;padding:8px 0}
+.pic{background:none;padding:0;font-size:19px;font-weight:800;text-align:center}
+.pic img{display:block;width:100%;border-radius:22px;border:4px solid rgba(255,255,255,.3);margin-bottom:6px}
+.pic:active img{border-color:var(--me)}
+.pic small{display:block;font-size:14px;color:#c3d3e0;font-weight:600;margin-top:5px}
+.pips{display:flex;gap:6px;justify-content:center;margin-top:5px}
+.pips i{width:13px;height:13px;border-radius:50%;background:#33536a}.pips i.y{background:#ffd84d}
+#play{display:flex;gap:14px}
+#board{position:relative;flex:none;background:#0a1620;border-radius:4px;box-shadow:0 0 0 5px #6b4a2b,0 0 0 7px #3a2614}
+#board canvas,#board img{position:absolute;inset:0;width:100%;height:100%;border-radius:2px;pointer-events:none}
+#ghost{opacity:0;transition:opacity .2s}.ghost #ghost{opacity:.24}.peek #ghost{opacity:1;z-index:3}.ex #ghost{opacity:1}
+#side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:10px;align-items:center}
+#count{flex:1;text-align:right;font-weight:800;font-size:18px}
+#tray{flex:1;min-height:0;background:rgba(255,255,255,.07);border-radius:22px}
+.tools{display:flex;gap:8px;justify-content:center}
+.tool{flex:1;border-radius:18px;padding:8px 4px;background:rgba(255,255,255,.12);font-size:15px;font-weight:800;touch-action:none;line-height:1.25;min-height:60px}
+.tool span{display:block;font-size:22px}.tool.on{background:var(--me);color:#1b1230}.tool:disabled{opacity:.35}
+.pc{position:absolute;left:0;top:0;touch-action:none;will-change:transform;transform-origin:0 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));cursor:grab}
+.pc.lift{filter:drop-shadow(0 9px 7px rgba(0,0,0,.5))}
+#flash{position:absolute;border-radius:12px;box-shadow:0 0 0 4px #ffe066,0 0 22px #ffe066;opacity:0;pointer-events:none;z-index:2}
+#flash.go{animation:fl .5s}@keyframes fl{20%{opacity:1}100%{opacity:0}}
+#facts{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;background:#22405a;border-radius:26px;padding:20px}
+#facts h2{margin:0;font-size:29px;color:#ffd84d;line-height:1.15}#facts p{margin:0;font-size:21px;line-height:1.45}
+.spot{position:absolute;border:5px solid #ffe066;border-radius:26px;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.4);pointer-events:none}
+.spot.hint{border-style:dashed;animation:pu .7s 4 alternate}@keyframes pu{to{opacity:.25}}
+.tick{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#2fa562;border:2px solid #fff;font-size:15px;line-height:22px;text-align:center;font-weight:900;pointer-events:none}
+.veil{position:absolute;inset:0;background:rgba(8,18,28,.84);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
+.box{background:#22405a;border-radius:30px;padding:20px 26px;width:700px;max-width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.box h2{margin:0;font-size:29px}.box p{margin:0;font-size:18px;color:#dbe7f0}
+.box img{width:200px;border-radius:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.sz{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%}
+.sz button{border-radius:20px;background:#17303f;padding:12px 4px;font-size:16px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.sz b{display:block;font-size:34px;color:var(--me);line-height:1.1}.sz small{display:block;height:20px;color:#ffd84d;font-size:15px}
+@media (orientation:portrait){#play{flex-direction:column;align-items:center}#side{width:100%}#facts{padding:14px}#facts p{font-size:19px}.pics{grid-template-columns:repeat(2,minmax(0,250px))}}
+@media (max-width:520px){.names button{width:150px;height:160px;font-size:24px}h1{font-size:22px}.pics{grid-template-columns:repeat(2,minmax(0,170px))}.pill{padding:0 12px}.box img{width:130px}.sz{gap:6px}.sz b{font-size:26px}.sz button{font-size:13px}}
+</style>
+</head>
+<body>
+<section id="who" class="screen" hidden><h1>Who’s playing?</h1><div class="names">
+ <button data-w="florence" style="background:#c06bff"><i>F</i>Florence</button><button data-w="rose" style="background:#ff8a3d"><i>R</i>Rose</button></div></section>
+<section id="home" class="screen" hidden>
+ <div class="bar"><button class="round" id="hub" aria-label="Home" hidden>🏠</button><h1>History Jigsaws</h1><button class="pill" id="swapWho"></button><button class="round mute" aria-label="Sound"></button></div>
+ <button class="big" id="carry" hidden></button><div class="pics" id="pics"></div></section>
+<section id="play" class="screen" hidden>
+ <div id="board"><img id="ghost" alt=""><canvas id="done"></canvas><div id="flash"></div><div id="spots"></div></div>
+ <div id="side"><div class="top"><button class="round" id="back" aria-label="Back to pictures">◀</button><button class="round mute" aria-label="Sound"></button><div id="count"></div></div>
+  <div id="tray"></div>
+  <div class="tools" id="tools"><button class="tool" id="prev" aria-label="Earlier pieces"><span>⬅</span>Back</button><button class="tool" id="edges"><span>🔲</span>Edges</button><button class="tool" id="faint"><span>👻</span>Faint</button><button class="tool" id="peek"><span>👀</span>Peek</button><button class="tool" id="next" aria-label="More pieces"><span>➡</span>More</button></div>
+  <div id="facts" role="status" hidden></div><div class="tools" id="ftools" hidden><button class="tool" id="hint"><span>💡</span>Hint</button><button class="tool" id="bigger"><span>🧠</span>New jigsaw</button></div></div>
+</section>
+<div id="veil" class="veil" hidden><div class="box" id="box"></div></div>
+<script>
+// Tap spots are [x, y, width, height] on the 1254px originals. Earlier spots win where they overlap.
+const PICS={
+stone:{t:'Stone Age',f:[
+ ['Woolly mammoth',[[40,10,505,310]],'Mammoths wandered around Britain until about 14,000 years ago. That’s thousands of years before Stonehenge, so nobody ever saw both!'],
+ ['Ouch!',[[0,855,235,360]],'Stone tools were made by bashing flint with another rock. Miss, and you hit your thumb. Do it right, and the edge is razor sharp.'],
+ ['Mammoth hunters',[[0,275,605,250]],'Hunting was dangerous, so they worked as a team. Nothing was wasted: they ate the meat, wore the fur and carved the bones.'],
+ ['Spitting artist',[[75,540,520,325]],'To make a hand picture, you held your hand on the wall and blew or spat red paint all over it. Some are tens of thousands of years old.'],
+ ['Hungry wolf',[[405,875,185,135]],'All dogs come from wolves. Some wolves hung around people for scraps, and thousands of years later you get a poodle.'],
+ ['Bone juice',[[235,870,265,370],[385,1160,200,80]],'After dinner, they smashed the bones open and sucked out the squishy marrow in the middle. Yum?'],
+ ['Heave!',[[640,5,610,335]],'Each of the biggest stones at Stonehenge weighs about as much as four elephants. They had no wheels, just ropes, wood and a lot of moaning.'],
+ ['Stone Age loo',[[985,375,165,200]],'The village of Skara Brae in Scotland had little rooms with drains that may have been indoor toilets. That’s about 5,000 years ago!'],
+ ['Stone furniture',[[620,330,634,275]],'There were hardly any trees at Skara Brae, so they made everything from stone. Even the beds! They stuffed them with something soft first.'],
+ ['Head surgery',[[600,605,350,270]],'Stone Age healers cut holes in people’s heads with sharp flint. No painkillers like ours! Amazingly, healed bones show that some patients lived.'],
+ ['First farmers',[[955,595,299,240]],'Farming reached Britain about 6,000 years ago. The sickle is wood, with bits of sharp flint stuck in like teeth.'],
+ ['Pot luck',[[750,880,470,360]],'They decorated pots by scratching patterns or pressing string into the wet clay. Some old pots still have burnt dinner stuck inside.'],
+ ['Windy milk',[[600,835,654,260]],'Early farmers kept cows, sheep and pigs. Most grown-ups couldn’t digest milk properly, so it probably gave them terrible wind.']]},
+egypt:{t:'Ancient Egyptians',f:[
+ ['Smug cat',[[1060,985,194,245]],'Egyptians adored cats. One ancient writer said that when a pet cat died, the whole family shaved off their eyebrows.'],
+ ['Brain hook',[[0,635,300,335]],'To make a mummy, they pulled the brain out through the nose with a long metal hook. The jackal mask is for Anubis, god of mummies.'],
+ ['Bowl of brains',[[285,690,220,300]],'The brain got thrown away! Egyptians believed you did your thinking with your heart.'],
+ ['Guts in jars',[[15,970,400,265]],'The liver, lungs, stomach and intestines each got a jar of their own. The four heads were gods guarding the squishy bits.'],
+ ['Heavy heart',[[475,795,350,205]],'After death, your heart was weighed against a feather. If you’d been bad, it was too heavy.'],
+ ['The Gobbler',[[655,1010,290,190]],'This is Ammit: part crocodile, part lion, part hippo. If your heart was too heavy, she ate it.'],
+ ['Rolling poo',[[400,1000,255,230]],'Dung beetles roll balls of poo. Egyptians thought it looked like a god rolling the sun across the sky, so they wore lucky beetle charms.'],
+ ['Wrapped up',[[915,735,335,475]],'Making a mummy took about 70 days. The body was dried out in salty stuff called natron, then wrapped in hundreds of metres of linen.'],
+ ['Fake beard',[[750,375,345,350]],'Pharaohs wore false beards, tied on with string. Even Hatshepsut, a woman who ruled as pharaoh, was shown wearing one.'],
+ ['Number one fan',[[985,365,269,360]],'Servants kept the pharaoh cool and the flies away. Egypt had an awful lot of flies.'],
+ ['Hungry hippo',[[510,385,275,215]],'Hippos were one of the most dangerous animals on the Nile. They could tip a boat right over.'],
+ ['Crocodile mummy',[[0,455,270,85]],'Egyptians had a crocodile god called Sobek. They kept holy crocodiles, and turned them into mummies when they died.'],
+ ['Reed boat',[[220,440,370,215]],'Papyrus reeds were brilliant. Egyptians turned them into boats, sandals, baskets, rope and a kind of paper.'],
+ ['Wet sand trick',[[690,100,564,275]],'Pouring water on sand makes heavy loads easier to drag. The pyramid builders were workers paid in bread and beer, not slaves like in films.'],
+ ['Where’s its nose?',[[330,5,420,310]],'The real Sphinx has lost its nose. Someone chiselled it off long ago. It was once painted in bright colours too.'],
+ ['Giant tombs',[[0,50,450,280]],'The Great Pyramid is made of more than two million blocks. It was the tallest building in the world for over 3,800 years.']]},
+greek:{t:'Ancient Greeks',f:[
+ ['Tortoise trouble',[[1000,0,254,320],[940,325,314,215]],'The story goes that a playwright called Aeschylus died when an eagle dropped a tortoise on his bald head. It thought he was a rock! It may just be a good story.'],
+ ['No pants Olympics',[[295,440,230,320]],'Athletes at the ancient Olympics wore nothing at all. Married women were banned from watching.'],
+ ['Sweat for sale',[[520,460,190,300]],'Athletes covered themselves in olive oil, then scraped it off. The mix of oil, sweat and dirt was sold as medicine. Bleurgh!'],
+ ['Painted temple',[[0,10,480,290]],'We think of Greek temples as plain white, but they were painted in bright colours. The paint wore off over 2,000 years.'],
+ ['Angry Zeus',[[500,0,500,205]],'Zeus was king of the gods and threw thunderbolts when he was cross. He was cross a lot.'],
+ ['Rowing machine',[[395,190,480,260]],'A trireme had about 170 men rowing in three rows. It was hot, cramped and very, very smelly.'],
+ ['Sneaky horse',[[0,285,350,460]],'The Greeks hid inside a wooden horse to sneak into Troy. Great story, but nobody has found any proof that it happened.'],
+ ['Tough Spartan',[[715,430,190,335]],'Spartan boys left home at seven to train as soldiers. Their famous black soup was made with pig’s blood, salt and vinegar.'],
+ ['Bad hair day',[[890,545,364,240]],'In the myth, Medusa had snakes for hair, and one look at her turned you to stone. A hero called Perseus used his shiny shield as a mirror.'],
+ ['Eureka!',[[10,745,395,320]],'Archimedes is said to have solved a puzzle in the bath, leapt out and run down the street with no clothes on, shouting “Eureka!” It means “I’ve found it!”'],
+ ['Two-faced',[[410,765,295,280]],'All the actors were men, even in women’s parts. Masks helped people at the back see who was happy and who was sad.'],
+ ['Lost Minotaur',[[720,780,534,320]],'In the myth, the Minotaur was half man, half bull. He lived in a maze and ate people. Theseus beat him, then followed a thread back out.'],
+ ['Goat song',[[625,985,330,265]],'Our word “tragedy” comes from Greek words meaning “goat song”. Nobody is quite sure why.'],
+ ['Money in your mouth',[[390,1040,112,150]],'Athens had coins with an owl on. Greeks had no pockets, so some people carried their coins in their mouths.'],
+ ['Vote him out!',[[0,1050,390,204],[1000,1090,150,140]],'Once a year in Athens, people could scratch a name on a bit of broken pot. If enough people picked you, you had to leave for ten years.']]},
+roman:{t:'Roman Empire',f:[
+ ['Sponge on a stick',[[0,585,535,425]],'Romans went to the loo side by side and had a chat. There was no toilet paper, just a sponge on a stick. And everybody shared it.'],
+ ['Wee laundry',[[530,550,385,400]],'Romans washed clothes in old wee! It gets grease out. Workers stamped on the washing with bare feet, and pots were left in the street to collect more.'],
+ ['Roast dormouse',[[890,605,364,420]],'Rich Romans ate dormice, sometimes dipped in honey. They fattened them up first in special pots with air holes.'],
+ ['Smelly purple',[[130,65,265,240]],'The best purple dye was made from thousands of rotting sea snails. It cost a fortune, and it stank.'],
+ ['Net man',[[0,285,315,310]],'This gladiator was a retiarius, or “net man”. He had a net, a trident and hardly any armour, so he had to be fast.'],
+ ['Pricey fighter',[[290,300,225,285]],'Gladiators cost a lot to feed and train, so many fights stopped before anybody died. The best ones were as famous as footballers.'],
+ ['Grumpy lion',[[510,385,265,150]],'Lions, bears and even elephants were brought from far away for the shows. This one has seen it all before.'],
+ ['Beware of the dog',[[870,520,165,110]],'Romans put pictures of dogs on the floor by the front door, with the words “Beware of the dog”. You can still see one in Pompeii.'],
+ ['Golden eagle',[[735,230,519,370]],'Every legion carried an eagle on a pole. Losing it to the enemy was the most embarrassing thing that could happen.'],
+ ['Boom!',[[690,15,230,175]],'In AD 79, Mount Vesuvius blew its top and buried the town of Pompeii in ash. It kept everything, even loaves of bread.'],
+ ['Water bridge',[[810,40,444,280]],'Aqueducts carried water for miles, using nothing but a gentle slope. It filled the baths and fountains, and flushed the loos.'],
+ ['Free show',[[0,0,690,330]],'The Colosseum could hold about 50,000 people, and it was usually free to get in. It even had a giant sunshade.'],
+ ['Tiny tiles',[[255,975,740,255]],'Mosaics are made of thousands of tiny stones. Rich Romans had heating under their floors too, so their toes stayed toasty.'],
+ ['Cheeky rat',[[10,1020,250,180]],'Rome was packed and filthy, so rats loved it. People even threw rubbish, and worse, out of the window.']]}
+};
+
+const SIZES=[3,4,5,6,7],PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_jigsaw_v1';
+let S={who:null,mute:false,florence:{},rose:{}};
+try{const o=localStorage.getItem(KEY);if(o)Object.assign(S,JSON.parse(o));else for(const k of['roflo_knight_v1','roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>S[S.who],rec=k=>me()[k]||(me()[k]={done:[],found:[]});
+let ac;function tone(fs,d=.12,type='sine',v=.13){if(S.mute)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d*.8;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
+function muteUI(){$$('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}
+$$('.mute').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();tone([660])});
+function show(id){['who','home','play'].forEach(x=>$('#'+x).hidden=x!==id);$('#veil').hidden=true}
+function start(){muteUI();if(!PEOPLE[S.who])return show('who');document.documentElement.style.setProperty('--me',PEOPLE[S.who].c);home()}
+$$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});$('#swapWho').onclick=()=>show('who');
+
+function home(){quit();$('#swapWho').innerHTML=`<b>${PEOPLE[S.who].n}</b> · Change`;const cur=me().cur,c=$('#carry');c.hidden=!cur||!PICS[cur.k];
+ if(!c.hidden){c.textContent=`▶ Carry on: ${PICS[cur.k].t}, ${cur.n*cur.n} pieces`;c.onclick=()=>begin(cur.k,cur.n,cur)}
+ $('#pics').innerHTML=Object.keys(PICS).map(k=>{const q=rec(k),n=PICS[k].f.length;return `<button class="pic" data-k="${k}"><img alt="" src="${k}-s.webp">${PICS[k].t}<span class="pips">${SIZES.map(z=>`<i class="${q.done.includes(z)?'y':''}"></i>`).join('')}</span><small>${q.found.length===n?'🏅 History expert':q.done.length?q.found.length+' of '+n+' secrets found':'Finish it to unlock its secrets'}</small></button>`}).join('');
+ $$('.pic').forEach(b=>b.onclick=()=>choose(b.dataset.k));show('home')}
+function choose(k){tone([520]);const q=rec(k);$('#box').innerHTML=`<img alt="" src="${k}-s.webp"><h2>${PICS[k].t}</h2><div class="sz">${SIZES.map((z,i)=>`<button data-z="${z}"><b>${z*z}</b>${['Easy','Medium','Tricky','Hard','Expert'][i]}<small>${q.done.includes(z)?'✔ Done':''}</small></button>`).join('')}</div><div class="row">${q.done.length?'<button class="big" id="ex">Horrible secrets</button>':''}<button class="pill" id="no">Back</button></div>`;
+ $$('[data-z]').forEach(b=>b.onclick=()=>begin(k,+b.dataset.z));if($('#ex'))$('#ex').onclick=()=>{G={k,n:3,ps:[]};show('play');size();explore()};$('#no').onclick=()=>$('#veil').hidden=true;$('#veil').hidden=false}
+
+/* ---- pieces ---- */
+let G=null;
+function quit(){if(G&&G.ps)G.ps.forEach(p=>p.el&&p.el.remove());G=null}
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// one side of a piece, drawn from (0,0) to (1,0); d = 1 tab out, -1 tab in, 0 flat edge
+function side(P,m,d,j){const T=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],L=(x,y)=>P.lineTo(...T(x,y)),B=(...a)=>P.bezierCurveTo(...T(a[0],a[1]),...T(a[2],a[3]),...T(a[4],a[5]));
+ if(!d)return L(1,0);const s=-d,o=j;B(.2,0,.42+o,.06*s,.4+o,-.02*-s*0+.03*s);B(.38+o,.1*s,.31+o,.12*s,.33+o,.19*s);B(.36+o,.27*s,.64+o,.27*s,.67+o,.19*s);B(.69+o,.12*s,.62+o,.1*s,.6+o,.03*s);B(.58+o,.06*s,.8,0,1,0)}
+function begin(k,n,cur){quit();const seed=cur?cur.seed:Math.floor(Math.random()*1e9),R=rng(seed);
+ G={k,n,seed,ps:[],page:0,edges:false,done:false,pad:.27};
+ const H=[],V=[];for(let y=0;y<=n;y++)for(let x=0;x<n;x++)H[y*n+x]=y===0||y===n?[0,0]:[R()<.5?1:-1,(R()-.5)*.1];for(let y=0;y<n;y++)for(let x=0;x<=n;x++)V[y*(n+1)+x]=x===0||x===n?[0,0]:[R()<.5?1:-1,(R()-.5)*.1];G.H=H;G.V=V;
+ for(let i=0;i<n*n;i++)G.ps.push({i,x:i%n,y:Math.floor(i/n),at:null,done:false,edge:i%n===0||i%n===n-1||i<n||i>=n*n-n});
+ G.order=G.ps.map(p=>p.i);for(let i=G.order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[G.order[i],G.order[j]]=[G.order[j],G.order[i]]}
+ if(cur){cur.d.forEach(i=>G.ps[i].done=true);cur.l.forEach(q=>G.ps[q[0]].at=[q[1],q[2]])}
+ G.faint=cur?cur.g:n<=4;$('#facts').hidden=$('#ftools').hidden=true;$('#tray').hidden=$('#tools').hidden=false;$('#spots').innerHTML='';$('#board').className=$('#flash').className='';$('#ghost').removeAttribute('src');show('play');size();
+ const im=new Image(),g=G;im.onload=()=>{if(G!==g)return;g.im=im;$('#ghost').src=im.src;cut();lay()};im.onerror=()=>{$('#count').textContent='Picture not saved yet. Try again on Wi-Fi.'};im.src=k+'.webp'}
+function size(){const port=innerHeight>innerWidth,b=Math.floor(port?Math.min(innerWidth-36,innerHeight*.58):Math.min(innerHeight-36,innerWidth-24-14-330)),B=$('#board');G.port=port;G.b=b;B.style.width=B.style.height=b+'px';B.style.margin='6px';G.c=b/G.n}
+// outline in piece units: the square runs from pad to pad+1
+function outline(P,p){const n=G.n,a=G.pad,top=G.H[p.y*n+p.x],bot=G.H[(p.y+1)*n+p.x],lf=G.V[p.y*(n+1)+p.x],rt=G.V[p.y*(n+1)+p.x+1];P.moveTo(a,a);
+ side(P,[1,0,0,1,a,a],-top[0]*-1*(1),top[1]);side(P,[0,1,-1,0,a+1,a],rt[0],rt[1]);side(P,[-1,0,0,-1,a+1,a+1],-bot[0],-bot[1]);side(P,[0,-1,1,0,a,a+1],-lf[0],-lf[1]);P.closePath()}
+function drawPiece(x,p,c,sc){x.save();x.scale(c,c);x.beginPath();outline(x,p);x.clip();const s=G.im.width/G.n,a=G.pad;// source area includes the tabs
+ let sx=(p.x-a)*s,sy=(p.y-a)*s,w=(1+2*a)*s,dx=0,dy=0;const cx=Math.max(0,-sx),cy=Math.max(0,-sy);x.drawImage(G.im,sx+cx,sy+cy,Math.min(w-cx,G.im.width-sx-cx),Math.min(w-cy,G.im.width-sy-cy),cx/s,cy/s,Math.min(w-cx,G.im.width-sx-cx)/s,Math.min(w-cy,G.im.width-sy-cy)/s);x.restore();
+ x.save();x.scale(c,c);x.beginPath();outline(x,p);x.lineWidth=1.6/c;x.strokeStyle='rgba(20,12,6,.6)';x.stroke();x.restore()}
+function cut(){const d=Math.min(devicePixelRatio||1,1.5),c=G.c,w=(1+2*G.pad)*c;const D=$('#done');D.width=D.height=Math.round(G.b*d);G.dx=D.getContext('2d');G.d=d;
+ G.ps.forEach(p=>{if(p.el)p.el.remove();p.el=null;if(p.done)return stamp(p);const e=document.createElement('canvas');e.className='pc';e.width=e.height=Math.ceil(w*d);e.style.width=e.style.height=w+'px';drawPiece(e.getContext('2d'),p,c*d);p.el=e;$('#play').appendChild(e);e.onpointerdown=ev=>grab(ev,p)})}
+function stamp(p){const x=G.dx,c=G.c*G.d;x.save();x.translate((p.x-G.pad)*c,(p.y-G.pad)*c);drawPiece(x,p,c);x.restore()}
+const waiting=()=>G.order.map(i=>G.ps[i]).filter(p=>!p.done&&!p.at&&(!G.edges||p.edge));
+function put(p,x,y,s){p.px=x;p.py=y;p.s=s;p.el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function lay(){if(!G||!G.im||G.done)return;const T=$('#tray').getBoundingClientRect(),B=$('#board').getBoundingClientRect(),w=(1+2*G.pad)*G.c;let cols,rows,tgt=G.n<=3?165:G.n===4?140:118;cols=Math.max(2,Math.floor(T.width/tgt));rows=Math.max(1,Math.floor(T.height/tgt));
+ const per=cols*rows,L=waiting();G.pages=Math.max(1,Math.ceil(L.length/per));G.page=Math.min(G.page,G.pages-1);const cw=T.width/cols,ch=T.height/rows,s=Math.min(1,(Math.min(cw,ch)-2)/w);
+ G.ps.forEach(p=>{if(p.done)return;p.el.style.display='none'});
+ L.slice(G.page*per,G.page*per+per).forEach((p,i)=>{p.el.style.display='';p.el.style.zIndex=4;put(p,T.left+(i%cols)*cw+(cw-w*s)/2,T.top+Math.floor(i/cols)*ch+(ch-w*s)/2,s)});
+ G.ps.forEach(p=>{if(p.done||!p.at)return;p.el.style.display='';p.el.style.zIndex=5;put(p,B.left+(p.at[0]-G.pad)*G.c,B.top+(p.at[1]-G.pad)*G.c,1)});
+ $('#board').classList.toggle('ghost',G.faint);$('#faint').classList.toggle('on',G.faint);$('#edges').classList.toggle('on',G.edges);$('#prev').disabled=G.page<=0;$('#next').disabled=G.page>=G.pages-1;
+ $('#count').textContent=`${G.ps.filter(p=>p.done).length} of ${G.n*G.n} placed`}
+let D=null;
+function grab(e,p){if(D||G.done||p.done)return;e.preventDefault();const w=(1+2*G.pad)*G.c,fx=(e.clientX-p.px)/(w*p.s),fy=(e.clientY-p.py)/(w*p.s);D={p,id:e.pointerId,ox:fx*w,oy:fy*w,was:p.at,sx:e.clientX,sy:e.clientY};p.el.setPointerCapture(e.pointerId);p.el.classList.add('lift');p.el.style.zIndex=9;put(p,e.clientX-D.ox,e.clientY-D.oy,1);tone([340],.05,'triangle',.08);p.el.onpointermove=drag;p.el.onpointerup=p.el.onpointercancel=drop}
+function drag(e){if(D&&e.pointerId===D.id)put(D.p,e.clientX-D.ox,e.clientY-D.oy,1)}
+function drop(e){if(!D||e.pointerId!==D.id)return;const p=D.p;p.el.onpointermove=p.el.onpointerup=p.el.onpointercancel=null;p.el.classList.remove('lift');D=null;
+ const B=$('#board').getBoundingClientRect(),x=(p.px-B.left)/G.c+G.pad,y=(p.py-B.top)/G.c+G.pad;
+ if(Math.hypot(x-p.x,y-p.y)<.32){p.done=true;p.at=null;stamp(p);p.el.remove();p.el=null;const f=$('#flash');f.className='';f.style.cssText=`left:${p.x*G.c}px;top:${p.y*G.c}px;width:${G.c}px;height:${G.c}px`;f.offsetWidth;f.className='go';tone([560,840],.08,'triangle');
+  if(G.ps.every(q=>q.done))return finish()}
+ else if(x>-.5&&y>-.5&&x<G.n-.5&&y<G.n-.5)p.at=[Math.min(G.n-1,Math.max(0,x)),Math.min(G.n-1,Math.max(0,y))];else p.at=null;
+ keep();lay()}
+function keep(){me().cur={k:G.k,n:G.n,seed:G.seed,g:G.faint,d:G.ps.filter(p=>p.done).map(p=>p.i),l:G.ps.filter(p=>p.at).map(p=>[p.i,+p.at[0].toFixed(3),+p.at[1].toFixed(3)])};save()}
+$('#next').onclick=()=>{G.page++;lay()};$('#prev').onclick=()=>{G.page--;lay()};$('#edges').onclick=()=>{G.edges=!G.edges;G.page=0;lay()};$('#faint').onclick=()=>{G.faint=!G.faint;lay()};
+const pk=on=>{$('#board').classList.toggle('peek',on);$('#peek').classList.toggle('on',on)};$('#peek').onpointerdown=e=>{e.preventDefault();pk(true)};['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>pk(false)));
+function finish(){const g=G;g.done=true;const q=rec(g.k),first=!q.done.length;if(!q.done.includes(g.n))q.done.push(g.n);delete me().cur;save();$('#count').textContent='Finished!';tone([523,659,784,1047],.2);setTimeout(()=>{if(G===g)explore(true)},900)}
+
+/* ---- horrible secrets ---- */
+function explore(just){G.ps.forEach(p=>p.el&&p.el.remove());G.done=G.ex=true;const P=PICS[G.k];$('#tray').hidden=$('#tools').hidden=true;$('#facts').hidden=$('#ftools').hidden=false;$('#board').className='ex';$('#ghost').src=G.k+'.webp';const D=$('#done');D.width=D.width;
+ const f=rec(G.k).found.length;$('#facts').innerHTML=`<h2>${just?'You did it!':P.t}</h2><p>Now for the horrible bits.<br>Tap anything in the picture to find its secret.</p>`;ticks()}
+function spotEl(r,c){const e=document.createElement('div'),z=G.b/1254;e.className='spot '+c;e.style.cssText=`left:${r[0]*z+3}px;top:${r[1]*z+3}px;width:${r[2]*z-6}px;height:${r[3]*z-6}px`;$('#spots').appendChild(e)}
+function ticks(a,h){const P=PICS[G.k],F=rec(G.k).found,z=G.b/1254;$('#spots').innerHTML='';P.f.forEach((q,i)=>{if(i===a)q[1].forEach(r=>spotEl(r,''));else if(i===h)q[1].forEach(r=>spotEl(r,'hint'));else if(F.includes(i)){const r=q[1][0],e=document.createElement('div');e.className='tick';e.textContent='✓';e.style.left=(r[0]+r[2]/2)*z+'px';e.style.top=(r[1]+r[3]/2)*z+'px';$('#spots').appendChild(e)}});
+ $('#count').textContent=`${F.length} of ${P.f.length} secrets`;$('#hint').disabled=F.length===P.f.length}
+$('#board').onclick=e=>{if(!G||!G.ex)return;const B=$('#board').getBoundingClientRect(),x=(e.clientX-B.left)*1254/G.b,y=(e.clientY-B.top)*1254/G.b,P=PICS[G.k],i=P.f.findIndex(q=>q[1].some(r=>x>=r[0]&&y>=r[1]&&x<=r[0]+r[2]&&y<=r[1]+r[3]));
+ if(i<0)return tone([200],.08,'triangle',.07);const F=rec(G.k).found,nw=!F.includes(i);if(nw){F.push(i);save()}const all=nw&&F.length===P.f.length;tone(all?[523,659,784,1047]:nw?[660,990]:[520],.13);
+ $('#facts').innerHTML=`<h2>${P.f[i][0]}</h2><p>${P.f[i][2]}</p>${all?'<h2>🏅 You found them all!</h2>':''}`;ticks(i)};
+$('#hint').onclick=()=>{const P=PICS[G.k],F=rec(G.k).found,L=P.f.map((_,i)=>i).filter(i=>!F.includes(i));if(L.length){ticks(-1,L[Math.floor(Math.random()*L.length)]);tone([880],.1)}};
+$('#bigger').onclick=()=>{const k=G.k;home();choose(k)};$('#back').onclick=home;
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!G)return;D=null;size();if(G.ex)ticks();else if(G.im){cut();lay()}},150)});
+addEventListener('contextmenu',e=>e.preventDefault());
+const hub=new URLSearchParams(location.search).get('home');if(hub&&/^https?:/.test(hub)){$('#hub').hidden=false;$('#hub').onclick=()=>location.href=hub}
+start();
+/* keep the game and its pictures on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(async c=>{const b=new URL('.',location.href).href;await c.add(location.origin+location.pathname);for(const k in PICS)for(const f of[k+'-s.webp',k+'.webp'])if(!await c.match(b+f))await c.add(b+f)}).catch(()=>{})}
+</script>
+</body>
+</html>
