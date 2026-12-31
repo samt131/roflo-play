@@ -254,6 +254,9 @@ $('#back').onclick=map;
 const home=new URLSearchParams(location.search).get('home');
 if(home&&/^https?:/.test(home)){const b=$('.home');b.hidden=false;b.onclick=()=>location.href=home}
 start();
+/* keep a copy on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(c=>c.add(location.origin+location.pathname)).catch(()=>{})}
 </script>
 </body>
 </html>
