@@ -28,7 +28,7 @@ h1{margin:0;font-size:32px;font-weight:800}
 #home{display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1}
 #carry{align-self:center;margin-top:10px;padding:10px 24px;font-size:18px;flex:none}
-.pics{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,232px));gap:16px 20px;align-content:safe center;justify-content:center;padding:8px 0}
+.pics{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,186px));gap:14px 17px;align-content:safe center;justify-content:center;padding:8px 0}
 .pic{background:none;padding:0;font-size:19px;font-weight:800;text-align:center}
 .pic img{display:block;width:100%;border-radius:22px;border:4px solid rgba(255,255,255,.3);margin-bottom:6px}
 .pic:active img{border-color:var(--me)}
@@ -145,7 +145,24 @@ roman:{t:'Roman Empire',f:[
  ['Water bridge',[[810,40,444,280]],'Aqueducts carried water for miles, using nothing but a gentle slope. It filled the baths and fountains, and flushed the loos.'],
  ['Free show',[[0,0,690,330]],'The Colosseum could hold about 50,000 people, and it was usually free to get in. It even had a giant sunshade.'],
  ['Tiny tiles',[[255,975,740,255]],'Mosaics are made of thousands of tiny stones. Rich Romans had heating under their floors too, so their toes stayed toasty.'],
- ['Cheeky rat',[[10,1020,250,180]],'Rome was packed and filthy, so rats loved it. People even threw rubbish, and worse, out of the window.']]}
+ ['Cheeky rat',[[10,1020,250,180]],'Rome was packed and filthy, so rats loved it. People even threw rubbish, and worse, out of the window.']]},
+viking:{t:'Saxons v Vikings',f:[
+ ['Where are the horns?',[[0,280,485,268]],'Vikings never wore horns on their helmets! Nobody has ever found one. The idea was made famous by costumes in an opera about 150 years ago.'],
+ ['Cat burglar',[[1015,835,220,178]],'This really happened! An old book from the Middle Ages has inky paw prints across the page where somebody’s cat went for a stroll.'],
+ ['Down in one',[[712,1150,182,104]],'Vikings drank from cow horns. You couldn’t put one down when it was full, so you had to keep drinking. The story about drinking from skulls is a myth.'],
+ ['World’s biggest poo?',[[0,545,285,300]],'Vikings used moss as toilet paper. In York, someone dug up a fossilised Viking poo 20cm long and full of worm eggs. It’s in a museum, where it got dropped and snapped into three!'],
+ ['Green Viking',[[20,0,385,300]],'Longships had no cabins and no toilet, just wind, waves and sick. They could sail in very shallow water, so they were perfect for surprise attacks.'],
+ ['Run, monks!',[[430,15,320,265]],'In 793, Vikings raided the monastery on the island of Lindisfarne. It was full of treasure, and nobody there had any weapons.'],
+ ['Pay up!',[[450,285,530,265]],'Saxon kings paid Vikings huge piles of silver to go away. It was later called Danegeld. The trouble was, they kept coming back for more.'],
+ ['Best moustache',[[985,265,269,285]],'This looks like the famous helmet from Sutton Hoo. It was found in hundreds of rusty pieces, and experts had to fit it together like a jigsaw!'],
+ ['Hot stuff',[[285,535,535,330]],'To prove you were innocent, you might have to carry a red-hot iron bar. Three days later they looked at your hand. If it was healing cleanly, you got off.'],
+ ['Burnt cakes',[[805,545,449,300]],'King Alfred hid from the Vikings in a swamp. The story says he was told to watch some cakes, daydreamed, and burnt the lot. He got a right telling off.'],
+ ['Vain Viking',[[0,845,310,409]],'Vikings were very fussy about their hair. Their graves are full of combs, tweezers and tiny spoons for scooping out ear wax.'],
+ ['Shop till you drop',[[310,850,430,240]],'Vikings weren’t only raiders. Plenty were farmers and traders, and sold furs, beads and combs made from antlers.'],
+ ['Piggy bin',[[380,1090,365,164]],'Viking towns were muddy and stinky. Rubbish got dumped in the back yard, so it was heaven for pigs, rats and flies.'],
+ ['Swirly stone',[[735,810,110,255]],'Vikings loved swirly animal patterns. Their letters, called runes, were mostly straight lines, because those are easier to carve.'],
+ ['Skin book',[[770,850,484,404]],'Monks wrote on animal skin, not paper. One big book could use up more than a hundred calves. That’s a lot of moo.'],
+ ['Saxon or Viking?',[[755,5,499,258]],'Check your map! Towns ending in “by”, like Derby and Rugby, have Viking names. Lots ending in “ham” or “ton” are Saxon.']]}
 };
 
 const SIZES=[3,4,5,6,7],PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}};
@@ -164,7 +181,7 @@ $$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});$('#
 
 function home(){quit();$('#swapWho').innerHTML=`<b>${PEOPLE[S.who].n}</b> · Change`;const cur=me().cur,c=$('#carry');c.hidden=!cur||!PICS[cur.k];
  if(!c.hidden){c.textContent=`▶ Carry on: ${PICS[cur.k].t}, ${cur.n*cur.n} pieces`;c.onclick=()=>begin(cur.k,cur.n,cur)}
- $('#pics').innerHTML=Object.keys(PICS).map(k=>{const q=rec(k),n=PICS[k].f.length;return `<button class="pic" data-k="${k}"><img alt="" src="${k}-s.webp">${PICS[k].t}<span class="pips">${SIZES.map(z=>`<i class="${q.done.includes(z)?'y':''}"></i>`).join('')}</span><small>${q.found.length===n?'🏅 History expert':q.done.length?q.found.length+' of '+n+' secrets found':'Finish it to unlock its secrets'}</small></button>`}).join('');
+ $('#pics').innerHTML=Object.keys(PICS).map(k=>{const q=rec(k),n=PICS[k].f.length;return `<button class="pic" data-k="${k}"><img alt="" src="${k}-s.webp">${PICS[k].t}<span class="pips">${SIZES.map(z=>`<i class="${q.done.includes(z)?'y':''}"></i>`).join('')}</span><small>${q.found.length===n?'🏅 History expert':q.done.length?q.found.length+' of '+n+' secrets found':'Finish to unlock secrets'}</small></button>`}).join('');
  $$('.pic').forEach(b=>b.onclick=()=>choose(b.dataset.k));show('home')}
 function choose(k){tone([520]);const q=rec(k);$('#box').innerHTML=`<img alt="" src="${k}-s.webp"><h2>${PICS[k].t}</h2><div class="sz">${SIZES.map((z,i)=>`<button data-z="${z}"><b>${z*z}</b>${['Easy','Medium','Tricky','Hard','Expert'][i]}<small>${q.done.includes(z)?'✔ Done':''}</small></button>`).join('')}</div><div class="row">${q.done.length?'<button class="big" id="ex">Horrible secrets</button>':''}<button class="pill" id="no">Back</button></div>`;
  $$('[data-z]').forEach(b=>b.onclick=()=>begin(k,+b.dataset.z));if($('#ex'))$('#ex').onclick=()=>{G={k,n:3,ps:[]};show('play');size();explore()};$('#no').onclick=()=>$('#veil').hidden=true;$('#veil').hidden=false}
@@ -219,7 +236,7 @@ function finish(){const g=G;g.done=true;const q=rec(g.k),first=!q.done.length;if
 
 /* ---- horrible secrets ---- */
 function explore(just){G.ps.forEach(p=>p.el&&p.el.remove());G.done=G.ex=true;const P=PICS[G.k];$('#tray').hidden=$('#tools').hidden=true;$('#facts').hidden=$('#ftools').hidden=false;$('#board').className='ex';$('#ghost').src=G.k+'.webp';const D=$('#done');D.width=D.width;
- const f=rec(G.k).found.length;$('#facts').innerHTML=`<h2>${just?'You did it!':P.t}</h2><p>Now for the horrible bits.<br>Tap anything in the picture to find its secret.</p>`;ticks()}
+ $('#facts').innerHTML=`<h2>${just?'You did it!':P.t}</h2><p>Now for the horrible bits.<br>Tap anything in the picture to find its secret.</p>`;ticks()}
 function spotEl(r,c){const e=document.createElement('div'),z=G.b/1254;e.className='spot '+c;e.style.cssText=`left:${r[0]*z+3}px;top:${r[1]*z+3}px;width:${r[2]*z-6}px;height:${r[3]*z-6}px`;$('#spots').appendChild(e)}
 function ticks(a,h){const P=PICS[G.k],F=rec(G.k).found,z=G.b/1254;$('#spots').innerHTML='';P.f.forEach((q,i)=>{if(i===a)q[1].forEach(r=>spotEl(r,''));else if(i===h)q[1].forEach(r=>spotEl(r,'hint'));else if(F.includes(i)){const r=q[1][0],e=document.createElement('div');e.className='tick';e.textContent='✓';e.style.left=(r[0]+r[2]/2)*z+'px';e.style.top=(r[1]+r[3]/2)*z+'px';$('#spots').appendChild(e)}});
  $('#count').textContent=`${F.length} of ${P.f.length} secrets`;$('#hint').disabled=F.length===P.f.length}
