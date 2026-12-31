@@ -28,8 +28,8 @@ h1{margin:0;font-size:32px;font-weight:800}
 .names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
 #home{display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1}
-.packs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:center;max-width:960px;width:100%;margin:0 auto}
-.pack{height:152px;border-radius:26px;background:#24405a;box-shadow:0 6px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:20px;font-weight:800;padding:10px}
+.packs{flex:1;min-height:0;padding:10px 0 8px;display:grid;grid-auto-rows:minmax(0,152px);grid-template-columns:repeat(3,1fr);gap:14px;align-content:center;max-width:960px;width:100%;margin:0 auto}
+.pack{height:100%;overflow:hidden;border-radius:26px;background:#24405a;box-shadow:0 6px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:20px;font-weight:800;padding:10px}
 .pack:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
 .pack i{font-style:normal;font-size:40px;line-height:1.1}
 .pack small{font-size:15px;color:#c3d3e0;font-weight:600}
@@ -85,10 +85,10 @@ h1{margin:0;font-size:32px;font-weight:800}
 #sc .smoke{animation:rise 1.4s ease-in-out infinite}
 #sc.oops .kn{animation:shk .1s linear 3}
 @media (orientation:portrait){
- .packs{grid-template-columns:repeat(2,1fr);max-width:540px}.pack{height:168px}
+ .packs{grid-template-columns:repeat(2,1fr);max-width:540px;grid-auto-rows:minmax(0,168px)}
  #stage{height:33%}#keys{grid-template-columns:repeat(7,1fr)}#keys button{height:66px}
 }
-@media (max-width:520px){.names button{width:150px;height:160px;font-size:24px}h1{font-size:22px}.pack{height:150px;font-size:17px}.pack i{font-size:40px}.pill{padding:0 12px}#keys button{height:52px}#clue{font-size:16px}}
+@media (max-width:520px){.names button{width:150px;height:160px;font-size:24px}h1{font-size:22px}.pack{font-size:17px}.pack i{font-size:40px}.pill{padding:0 12px}#keys button{height:52px}#clue{font-size:16px}}
 </style>
 </head>
 <body>
