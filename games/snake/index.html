@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10212e">
+<title>Greedy Snake</title>
+<style>
+/* ROFLO Greedy Snake: classic snake, but dinner leaves a bulge. Self-contained, no server. */
+:root{--me:#c06bff;--font:"Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1a14;color:#fff;font-family:var(--font);overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;padding:12px}
+.round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);font-size:21px;padding:0;flex:none}
+h1{margin:0;font-size:34px;font-weight:900}
+.big{border-radius:20px;padding:14px 28px;font-size:21px;font-weight:800;background:var(--me);color:#1b1230;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.big.soft{background:rgba(255,255,255,.16);color:#fff}
+.pill{border-radius:24px;height:48px;padding:0 18px;background:rgba(255,255,255,.14);font-size:17px;font-weight:700}
+.pill b{color:var(--me)}
+#who,#home{background:#16261a center/cover}
+#who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.names{display:flex;gap:22px}
+.names button{width:220px;height:190px;border-radius:28px;font-size:30px;font-weight:800;color:#1b1230;box-shadow:0 7px 0 rgba(0,0,0,.28)}
+.names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+#home{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1;text-shadow:0 3px 8px #000}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.mid canvas{width:min(560px,94vw)}
+.sp{display:flex;gap:16px}
+.sp button{width:200px;border-radius:26px;background:#27512f;padding:18px 8px;font-size:24px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.sp button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sp small{display:block;font-size:15px;font-weight:600;color:#cfe6cf;margin-top:4px}
+.sp b{color:#ffe066}
+#play{padding:0;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:0 12px}
+#score{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+#best,#len{font-size:16px;font-weight:700;color:#cfe6cf}#len{margin-left:auto}
+#floor,#cv{position:absolute}
+#floor{border-radius:10px;transition:opacity .8s;object-fit:cover}
+#cv{border-radius:10px}
+#msg{position:absolute;left:0;right:0;text-align:center;font-size:38px;font-weight:900;text-shadow:0 3px 0 #000,0 0 14px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#msg.on{opacity:1}
+#pad{position:absolute;right:14px;bottom:14px;width:228px;height:228px;opacity:.62}
+#pad button{position:absolute;width:76px;height:76px;border-radius:22px;background:#fff;color:#1a2b1d;font-size:32px;touch-action:none}
+.veil{position:absolute;inset:0;background:rgba(6,16,10,.72);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
+.box{background:#1f4129;border:4px solid #3c7347;border-radius:30px;padding:20px 28px;width:640px;max-width:100%;text-align:center;display:flex;flex-direction:column;gap:13px;align-items:center}
+.box h2{margin:0;font-size:31px}.box p{margin:0;font-size:19px;color:#dcefdc;line-height:1.4}
+.huge{font-size:58px;font-weight:900;color:#ffe066;line-height:1}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ate{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:20px;font-weight:800}
+.ate span{display:flex;align-items:center;gap:5px}.ate canvas{width:44px;height:44px}
+@media (max-width:640px){.sp{gap:10px}.sp button{width:172px}.names button{width:min(220px,42vw)}}
+@media (max-width:520px){.sp button{width:29vw;font-size:18px}h1{font-size:23px}.pill{padding:0 12px}}
+</style>
+</head>
+<body>
+<section id="who" class="screen" hidden><h1>Who’s playing?</h1><div class="names">
+ <button data-w="florence" style="background:#c06bff"><i>F</i>Florence</button><button data-w="rose" style="background:#ff8a3d"><i>R</i>Rose</button></div></section>
+<section id="home" class="screen" hidden>
+ <div class="bar"><button class="round" id="hub" aria-label="Home" hidden>🏠</button><h1>Greedy Snake</h1><button class="pill" id="swapWho"></button><button class="round mute" aria-label="Sound"></button></div>
+ <div class="mid"><canvas id="logo" width="1120" height="440"></canvas><div class="sp" id="speeds"></div><button class="pill" id="ctl"></button></div></section>
+<section id="play" class="screen" hidden>
+ <img id="floor" alt=""><canvas id="cv"></canvas>
+ <div id="hud"><button class="round" id="pause" aria-label="Pause">⏸</button><button class="round mute" aria-label="Sound"></button><div id="score">0</div><div id="best"></div><div id="len"></div></div>
+ <div id="msg"></div>
+ <div id="pad" hidden><button data-d="0,-1" style="left:76px;top:0" aria-label="Up">▲</button><button data-d="-1,0" style="left:0;top:76px" aria-label="Left">◀</button><button data-d="1,0" style="right:0;top:76px" aria-label="Right">▶</button><button data-d="0,1" style="left:76px;bottom:0" aria-label="Down">▼</button></div>
+</section>
+<div id="veil" class="veil" hidden><div class="box" id="box"></div></div>
+<script>
+const MAP={"h7": [2, 2, 168, 266], "h4": [174, 2, 202, 240], "pigshock": [380, 2, 194, 230], "pigdizzy": [578, 2, 219, 230], "h1": [801, 2, 151, 224], "h3": [2, 272, 210, 224], "h2": [216, 272, 149, 213], "h5": [369, 272, 186, 212], "h6": [559, 272, 155, 210], "h0": [718, 272, 152, 205], "pig": [2, 500, 230, 195], "pigbum": [236, 500, 230, 187], "pigrun": [470, 500, 230, 177], "pigmad": [704, 500, 230, 164], "feathers": [2, 699, 122, 130], "trotter": [128, 699, 126, 130], "burp": [258, 699, 130, 128], "slime": [392, 699, 130, 119], "bones": [526, 699, 130, 113], "egg": [660, 699, 91, 110], "bird": [755, 699, 102, 110], "grub": [861, 699, 105, 110], "gold": [2, 833, 82, 110], "shell": [88, 833, 130, 110], "frog": [222, 833, 110, 107], "bird2": [336, 833, 110, 105], "mouse": [450, 833, 110, 102], "snail": [564, 833, 110, 101], "stars": [678, 833, 130, 100], "crab": [812, 833, 110, 88], "frog2": [2, 947, 110, 87], "beetle": [116, 947, 110, 75], "lizard": [230, 947, 110, 69]};
+const PREY={egg:{n:'egg',p:10},grub:{n:'grub',p:10},snail:{n:'snail',p:10},beetle:{n:'beetle',p:15,m:1.7},frog:{n:'frog',p:20,m:2.3,hop:2},lizard:{n:'lizard',p:20,m:1.2},mouse:{n:'mouse',p:20,m:1.1},crab:{n:'crab',p:20,m:1.4,side:1},bird:{n:'bird',p:30,fly:8},gold:{n:'golden egg',p:50,fly:7}};
+const SPEEDS=[{t:'Slither',s:3.6,d:'Nice and slow'},{t:'Slide',s:4.9,d:'Just right'},{t:'Strike',s:6.6,d:'Properly fast'}];
+const AREAS=[{at:0,t:'The Riverbank'},{at:22,t:'The Lost Ruins'},{at:42,t:'The Night Jungle'}];
+const PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_snake_v1',R=n=>Math.floor(Math.random()*n);
+let S={who:null,mute:false,pad:false,florence:{},rose:{}};
+try{const o=localStorage.getItem(KEY);if(o)Object.assign(S,JSON.parse(o));else for(const k of['roflo_jigsaw_v1','roflo_knight_v1','roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},best=i=>S[S.who]['b'+i]||0;
+
+/* ---- sound ---- */
+let ac,nb;
+function ctx(){ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f0,f1,d,type='sine',v=.14,wait=0,wob=0){if(S.mute)return;try{ctx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);if(wob){const l=ac.createOscillator(),q=ac.createGain();l.frequency.value=wob;q.gain.value=f0*.25;l.connect(q);q.connect(o.frequency);l.start(t);l.stop(t+d)}o.start(t);o.stop(t+d)}catch(e){}}
+const snd={gulp(){tone(420,130,.13);tone(180,320,.09,'sine',.1,.11)},crunch(){tone(900,300,.05,'square',.05);tone(420,130,.13,'sine',.14,.05)},snort(){tone(150,80,.16,'sawtooth',.1,0,34);tone(170,90,.2,'sawtooth',.1,.2,34)},swallow(){for(let i=0;i<4;i++)tone(260-i*30,90,.2,'sine',.16,i*.17)},burp(){tone(130,55,.75,'sawtooth',.16,0,19)},crash(){tone(200,50,.35,'square',.12)},cough(){tone(260,90,.12,'sawtooth',.1);tone(300,90,.16,'sawtooth',.12,.16)},plop(){tone(500,160,.09,'sine',.08)},area(){[523,659,784].forEach((f,i)=>tone(f,f,.22,'triangle',.12,i*.13))},gold(){[880,1175,1568].forEach((f,i)=>tone(f,f,.14,'triangle',.1,i*.08))},tap(){tone(520,620,.07)}};
+function muteUI(){$$('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}
+$$('.mute').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();snd.tap()});
+
+/* ---- pictures ---- */
+const art=new Image(),skin=new Image();let ready=0;art.onload=skin.onload=()=>{if(++ready===2)start()};art.src='art.webp';skin.src='skin.png';
+const spr=(x,n,cx,cy,w,h)=>{const m=MAP[n];if(!h)h=w*m[3]/m[2];x.drawImage(art,m[0],m[1],m[2],m[3],cx-w/2,cy-h/2,w,h)};
+let C=50,glow={},tile={};
+function mk(w,h){const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h||w);return c}
+// animals get a soft light halo once, so they stand out from the floor
+function halo(n,size){const m=MAP[n],k=size/Math.max(m[2],m[3]),c=mk(size*1.4),x=c.getContext('2d');x.shadowColor='rgba(255,255,205,.75)';x.shadowBlur=size*.13;spr(x,n,c.width/2,c.width/2,m[2]*k,m[3]*k);return c}
+const BW=.37; // half the snake's width, in squares
+// turn a stretch of the skin into short slices along a path; pts = [x,y,half width], v0/v1 = pattern position
+function strip(x,pts,v0,v1,edge=2.6){const n=pts.length;for(const pass of[0,1])for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],dx=q[0]-p[0],dy=q[1]-p[1],s=Math.hypot(dx,dy);if(s<.01)continue;const w=(p[2]+q[2])/2;x.save();x.transform(dx/s,dy/s,-dy/s,dx/s,p[0],p[1]);
+  if(!pass){x.fillStyle='#1d140c';x.fillRect(-.6,-w-edge,s+1.6,2*(w+edge))}else{const a=v0+(v1-v0)*i/(n-1),b=(v1-v0)/(n-1)*64;let sy=64-(((a%1)+1)%1)*64-b;if(sy<0)sy+=64-b;x.rotate(-Math.PI/2);x.drawImage(skin,0,Math.max(0,Math.min(63,sy)),128,Math.max(.6,Math.min(b,64-Math.max(0,sy))),-w,-.3-0,2*w,s+1.1)}x.restore()}}
+// middle line through one square, going in along a and out along b
+function mid(cx,cy,a,b,t){const x0=cx-a[0]*C/2,y0=cy-a[1]*C/2,x1=cx+b[0]*C/2,y1=cy+b[1]*C/2;if(a[0]===b[0]&&a[1]===b[1])return[x0+(x1-x0)*t,y0+(y1-y0)*t];const u=1-t;return[u*u*x0+2*u*t*cx+t*t*x1,u*u*y0+2*u*t*cy+t*t*y1]}
+const wLump=t=>BW+.12*Math.sin(Math.PI*t)**2;
+function prerender(){glow={};tile={};for(const k in PREY)glow[k]=halo(k,C*(k==='egg'||k==='gold'?.8:.98));glow.frog2=halo('frog2',C*1.05);glow.bird2=halo('bird2',C*1.1);for(const k of['pig','pigrun','pigshock'])glow[k]=halo(k,C*2.75);
+ const D=[[1,0],[-1,0],[0,1],[0,-1]],z=C*1.3;for(const a of D)for(const b of D){if(a[0]===-b[0]&&a[1]===-b[1])continue;for(const L of[0,1]){const c=mk(z),x=c.getContext('2d'),P=[];for(let i=0;i<=18;i++){const q=mid(z/2,z/2,a,b,i/18);P.push([q[0],q[1],(L?wLump(i/18):BW)*C])}strip(x,P,0,2);tile[a+'|'+b+'|'+L]=c}}}
+
+/* ---- screens ---- */
+function show(id){['who','home','play'].forEach(x=>$('#'+x).hidden=x!==id);$('#veil').hidden=true}
+function start(){muteUI();$('#who').style.backgroundImage=$('#home').style.backgroundImage='linear-gradient(rgba(8,18,10,.35),rgba(8,18,10,.35)),url(f0.webp)';if(!PEOPLE[S.who])return show('who');document.documentElement.style.setProperty('--me',PEOPLE[S.who].c);home()}
+$$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});$('#swapWho').onclick=()=>show('who');
+function home(){G=null;$('#swapWho').innerHTML=`<b>${PEOPLE[S.who].n}</b> · Change`;
+ $('#speeds').innerHTML=SPEEDS.map((q,i)=>`<button data-s="${i}">${q.t}<small>${q.d}</small><small>${best(i)?'Best: <b>'+best(i)+'</b>':'No score yet'}</small></button>`).join('');$$('[data-s]').forEach(b=>b.onclick=()=>begin(+b.dataset.s));ctlUI();logo();show('home')}
+function ctlUI(){$('#ctl').innerHTML=`Steer with: <b>${S.pad?'arrow buttons':'swiping'}</b> · Change`;$('#pad').hidden=!S.pad}$('#ctl').onclick=()=>{S.pad=!S.pad;save();ctlUI();snd.tap()};
+function logo(){const x=$('#logo').getContext('2d'),o=C;C=110;x.clearRect(0,0,1120,440);const P=[];for(let i=0;i<=230;i++){const u=i/230,X=40+u*790,Y=250+Math.sin(u*7.2)*70*(1-u*.4);let w=BW*C*Math.min(1,.05+.95*Math.sin(Math.min(1,u*3.6)*Math.PI/2));w+=C*.95*Math.max(0,1-((u-.52)/.2)**2);P.push([X,Y,w])}strip(x,P,0,15,5);const e=P[230],f=P[222];head(x,'h4',e[0],e[1],Math.atan2(e[1]-f[1],e[0]-f[0]),1.05);spr(x,'pigshock',1015,215,190);C=o}
+
+/* ---- the game ---- */
+let G=null,raf=0,last=0;
+function begin(sp){const port=innerHeight>innerWidth,W=port?11:20,H=port?16:10;G={sp,W,H,port,cells:[],t:0,grow:2,food:[],pig:null,nextPig:5+R(3),n:0,score:0,ate:{},tally:0,area:0,q:[],fx:[],face:null,faceT:0,lock:0,state:'ready',time:0,holdTail:false,tongue:2,swallow:null,lastAte:null,slow:0};
+ const y=Math.floor(H/2);for(let i=0;i<4;i++)G.cells.push({x:4-i,y,a:[1,0],b:[1,0]});size();show('play');ctlUI();$('#floor').src='f0.webp';$('#floor').style.opacity=1;addFood('egg');addFood();hud();say(S.pad?'Press an arrow to start':'Swipe to start');cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop)}
+function size(){const hud=G.port?96:Math.max(56,Math.min(84,innerHeight-innerWidth/G.W*G.H)),c=Math.floor(Math.min(innerWidth/G.W,(innerHeight-hud-6)/G.H));C=c;prerender();const w=c*G.W,h=c*G.H,l=Math.round((innerWidth-w)/2),t=Math.round(hud+(innerHeight-hud-h)/2);$('#hud').style.height=t+'px';for(const e of[$('#cv'),$('#floor')]){e.style.left=l+'px';e.style.top=t+'px';e.style.width=w+'px';e.style.height=h+'px'}$('#cv').width=w;$('#cv').height=h;$('#msg').style.top=t+h*.2+'px'}
+function hud(){$('#score').textContent=G.score;const b=Math.max(best(G.sp),G.score);$('#best').textContent=b?'Best '+b:'';$('#len').textContent='Length '+G.cells.length}
+let mT;function say(s,ms){const m=$('#msg');m.textContent=s;m.className='on';clearTimeout(mT);if(ms)mT=setTimeout(()=>m.className='',ms)}
+const wrap=(x,y)=>[(x+G.W)%G.W,(y+G.H)%G.H],same=(p,x,y)=>p.x===x&&p.y===y;
+const pigCells=(p,all)=>{const o=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(all||i||j)o.push(wrap(p.x+i,p.y+j));return o};
+// squares the bulge blocks: straight across it at once, the corners only when the head has got clear
+function bulgeHit(x,y){return G.cells.some((c,i)=>c.pig&&(()=>{const across=[-c.a[1],c.a[0]];for(const s of[1,-1]){const w=wrap(c.x+across[0]*s,c.y+across[1]*s);if(w[0]===x&&w[1]===y)return true}return i>2&&c.pig===2&&pigCells(c).some(w=>w[0]===x&&w[1]===y)})())}
+function blocked(x,y){const n=G.cells.length,tail=!G.holdTail;for(let i=0;i<n-(tail?1:0);i++)if(same(G.cells[i],x,y))return true;return bulgeHit(x,y)}
+function free(x,y){return !G.cells.some(c=>same(c,x,y))&&!bulgeHit(x,y)&&!G.cells.some(c=>c.pig&&pigCells(c,1).some(w=>w[0]===x&&w[1]===y))&&!G.food.some(f=>same(f,x,y))&&!(G.pig&&Math.abs(G.pig.x-x)<2&&Math.abs(G.pig.y-y)<2)}
+const dist=(x,y)=>{const h=G.cells[0],dx=Math.abs(h.x-x),dy=Math.abs(h.y-y);return Math.min(dx,G.W-dx)+Math.min(dy,G.H-dy)};
+function addFood(kind){const moving=['frog','lizard','mouse','crab','beetle','bird'],still=['egg','grub','snail'];if(!kind){const pool=G.food.some(f=>!PREY[f.k].m&&!PREY[f.k].fly)?moving.concat(still):still;const recent=G.food.map(f=>f.k).concat(G.lastAte||[]),fresh=pool.filter(k=>!recent.includes(k));kind=G.n>4&&Math.random()<.07?'gold':(fresh.length?fresh:pool)[R((fresh.length?fresh:pool).length)]}
+ for(let i=0;i<300;i++){const x=R(G.W),y=R(G.H);if(free(x,y)&&dist(x,y)>(i<150?4:1)){G.food.push({k:kind,x,y,fx:x,fy:y,mv:1,age:0,next:PREY[kind].m||0,flip:R(2)});return true}}return false}
+function addPig(){for(let i=0;i<400;i++){const x=2+R(G.W-4),y=2+R(G.H-4);if(dist(x,y)<6)continue;let ok=true;for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1;b++)if(!free(x+a,y+b)){ok=false;break}if(ok){G.pig={x,y,age:0,left:15,go:0,flip:x<G.W/2};snd.snort();return true}}return false}
+function pts(p,x,y){G.score+=p;G.fx.push({t:'txt',s:'+'+p,x,y,age:0,life:1});hud()}
+function face(f,t){G.face=f;G.faceT=t}
+
+/* steering: the turn happens in the square the head is in if there's still time, otherwise the next one */
+function steer(d){if(!G)return;if(G.state==='ready'){const a=G.cells[0].b;if(d[0]===-a[0]&&d[1]===-a[1])return;G.state='run';$('#msg').className=''}if(G.state!=='run')return;const L=G.q.length?G.q[G.q.length-1]:G.cells[0].b;if((d[0]===L[0]&&d[1]===L[1])||(d[0]===-L[0]&&d[1]===-L[1]))return;if(G.q.length<2)G.q.push(d);late()}
+function late(){const h=G.cells[0];if(!G.q.length||G.lock||h.a[0]!==h.b[0]||h.a[1]!==h.b[1])return;const w=wrap(h.x+h.b[0],h.y+h.b[1]),lim=blocked(...w)?.72:.4;if(G.t<lim)h.b=G.q.shift()}
+function step(){const h=G.cells[0],[x,y]=wrap(h.x+h.b[0],h.y+h.b[1]);if(blocked(x,y))return crash();
+ if(G.holdTail)G.holdTail=false;else{const z=G.cells.pop();if(z.pig){G.fx.push({t:'spr',n:'bones',x:z.x,y:z.y,age:0,life:7,w:1.5});snd.plop()}}
+ if(G.grow>0){G.grow--;G.holdTail=true}
+ if(G.lock)G.lock--;const c={x,y,a:h.b,b:h.b};G.cells.unshift(c);
+ G.cells.forEach((q,i)=>{if(q.pig===1&&i>2)q.pig=2});if(G.pigNext){c.pig=1;G.pigNext=false}
+ if(!G.lock&&G.q.length)c.b=G.q.shift();
+ const P=G.pig;if(P&&!P.go&&Math.abs(P.x-x)<2&&Math.abs(P.y-y)<2)return eatPig(c);
+ const i=G.food.findIndex(f=>same(f,x,y));if(i>=0)eat(c,i);hud()}
+function eat(c,i){const f=G.food.splice(i,1)[0],k=PREY[f.k];c.lump=1;G.grow++;G.n++;G.ate[f.k]=(G.ate[f.k]||0)+1;G.lastAte=f.k;pts(k.p,c.x,c.y);face('h5',.38);
+ if(f.k==='egg'){snd.crunch();G.fx.push({t:'spr',n:'shell',x:c.x,y:c.y,age:0,life:1.1,w:.9})}else if(f.k==='gold')snd.gold();else snd.gulp();if(f.k==='bird')G.fx.push({t:'spr',n:'feathers',x:c.x,y:c.y,age:0,life:1.5,w:1.1});
+ while(G.food.length<2&&addFood());grown()}
+function eatPig(c){const P=G.pig;G.pig=null;G.pigNext=true;G.lock=2;c.b=c.a;G.q=[];G.grow+=5;G.n++;G.ate.pig=(G.ate.pig||0)+1;G.lastAte='pig';pts(100,P.x,P.y);G.swallow={t:0,d:c.a};G.slow=1;snd.swallow();say('GULP!',1100);G.nextPig=G.n+6+R(4);grown()}
+function grown(){let a=0;AREAS.forEach((q,i)=>{if(G.cells.length+G.grow>=q.at)a=i});if(a>G.area){G.area=a;const f=$('#floor');f.style.opacity=0;setTimeout((g=>()=>{if(G===g)f.src='f'+a+'.webp';f.style.opacity=1})(G),700);setTimeout(()=>{if(G&&G.state==='run'){say(AREAS[a].t,2200);snd.area()}},G.swallow?1400:300)}if(!G.pig&&G.n>=G.nextPig&&!G.swallow)addPig()}
+function crash(){G.state='dead';G.t=1;G.deadT=0;face('h7',99);snd.crash();if(navigator.vibrate)navigator.vibrate(80);const g=G,h=G.cells[0],k=G.lastAte;$('#msg').className='';
+ if(k)setTimeout(()=>{if(G!==g)return;snd.cough();const d=[[-1,0],[1,0],[0,-1],[0,1]].map(v=>[h.x+v[0]*3,h.y+v[1]*3]).filter(v=>v[0]>0&&v[1]>0&&v[0]<G.W-1&&v[1]<G.H-1);const q=d[R(d.length)]||[h.x,h.y];G.fx.push({t:'spr',n:'slime',x:q[0],y:q[1],age:-.35,life:9,w:k==='pig'?3.4:1.7});G.fx.push({t:'spit',n:k==='pig'?'pigmad':k,x:h.x,y:h.y,tx:q[0],ty:q[1],age:0,life:9,w:k==='pig'?2.8:1})},700);setTimeout(()=>{if(G===g)over()},2500)}
+const LINES=[['Even your mum says that was a light lunch.','A tiny snack!','Your tummy is still rumbling.'],['A decent dinner!','You’ll need a lie down after that.','Burp. Pardon you.'],['What a greedy guts!','You ate half the jungle!','The other animals have moved house.']];
+function over(){const b=best(G.sp),nb=G.score>b;if(nb){S[S.who]['b'+G.sp]=G.score;save()}const L=LINES[G.score<150?0:G.score<600?1:2];
+ $('#box').innerHTML=`<h2>${nb&&b?'New high score!':nb?'First score on the board!':'You tied yourself in a knot!'}</h2><div class="huge">${G.score}</div><p>${L[R(L.length)]}<br>Length ${G.cells.length}. ${nb?'':'Your best is '+b+'.'}</p><div class="ate"></div><div class="row"><button class="big" id="ag">Play again</button><button class="big soft" id="hm">Menu</button></div>`;
+ const A=$('.ate');for(const k in G.ate){const e=document.createElement('span'),c=mk(88);const m=MAP[k],z=84/Math.max(m[2],m[3]);spr(c.getContext('2d'),k,44,44,m[2]*z,m[3]*z);e.append(c,'×'+G.ate[k]);A.append(e)}
+ $('#veil').hidden=false;const sp=G.sp;$('#ag').onclick=()=>begin(sp);$('#hm').onclick=home}
+function pause(){if(!G||(G.state!=='run'&&G.state!=='ready'))return;const was=G.state;G.state='pause';$('#box').innerHTML='<h2>Paused</h2><p>The snake is having a breather.</p><div class="row"><button class="big" id="go">Carry on</button><button class="big soft" id="hm">Menu</button></div>';$('#veil').hidden=false;$('#go').onclick=()=>{$('#veil').hidden=true;G.state='ready';G.was=was;say(S.pad?'Press an arrow to carry on':'Swipe to carry on')};$('#hm').onclick=home}
+$('#pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* ---- moving things ---- */
+function animals(dt){for(let i=G.food.length-1;i>=0;i--){const f=G.food[i],k=PREY[f.k];f.age+=dt;if(f.mv<1)f.mv=Math.min(1,f.mv+dt*(f.k==='frog'?2.6:3.4));const near=dist(f.x,f.y)<=2;
+  if(k.fly&&f.age>k.fly&&!near&&!f.gone){f.gone=.01}if(f.gone){f.gone+=dt;if(f.gone>.8){G.food.splice(i,1);addFood();continue}}
+  if(k.m&&f.age>f.next&&!near&&f.mv>=1){f.next=f.age+k.m*(.7+Math.random()*.7);const D=k.side?[[1,0],[-1,0]]:[[1,0],[-1,0],[0,1],[0,-1]],d=D[R(D.length)],n=f.k==='frog'?2:1,x=f.x+d[0]*n,y=f.y+d[1]*n;if(x>=0&&y>=0&&x<G.W&&y<G.H&&free(x,y)&&dist(x,y)>2){f.fx=f.x;f.fy=f.y;f.x=x;f.y=y;f.mv=0;if(d[0])f.flip=d[0]<0}}}
+ const P=G.pig;if(P){P.age+=dt;const near=dist(P.x,P.y)<=5;if(!near||P.go)P.left-=dt;if(P.left<=0&&!P.go){P.go=.01;snd.snort()}if(P.go){P.go+=dt;if(P.go>1.6){G.pig=null;G.nextPig=G.n+3+R(3)}}}}
+function loop(ts){raf=requestAnimationFrame(loop);if(!G){cancelAnimationFrame(raf);return}const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;if(G.state==='pause')return;G.time+=dt;tick(dt);draw()}
+function tick(dt){G.fx=G.fx.filter(f=>(f.age+=dt)<f.life);if(G.faceT>0&&(G.faceT-=dt)<=0)G.face=null;G.tongue-=dt;if(G.tongue<-.45)G.tongue=1.5+Math.random()*2.5;
+ if(G.state==='dead'){G.deadT+=dt;return}if(G.state!=='run')return;animals(dt);
+ const w=G.swallow;if(w){w.t+=dt;if(G.lock===0&&!G.pigNext&&w.t>.9){G.swallow=null;G.slow=0;face('h6',1.1);snd.burp();const h=G.cells[0];G.fx.push({t:'burp',x:h.x+h.b[0]*1.6,y:h.y+h.b[1]*1.6,age:0,life:1.5});if(!G.pig&&G.n>=G.nextPig)addPig()}}
+ let v=SPEEDS[G.sp].s*(1+Math.min(.45,G.n*.011));if(G.slow)v*=.62;G.t+=v*dt;while(G.t>=1&&G.state==='run'){G.t-=1;step();}if(G.state==='run')late()}
+
+/* ---- drawing ---- */
+let X;
+// draw once, and again on the far side when it hangs over an edge
+function wrapDraw(cx,cy,r,f){const W=G.W*C,H=G.H*C;for(const ox of[0,cx<r?W:cx>W-r?-W:null])for(const oy of[0,cy<r?H:cy>H-r?-H:null]){if(ox===null||oy===null)continue;f(cx+ox,cy+oy)}}
+function head(x,n,px,py,an,k=1){const m=MAP[n],z=C*BW*2*1.09/80*k;x.save();x.translate(px,py);x.rotate(an+Math.PI/2);x.drawImage(art,m[0],m[1],m[2],m[3],-m[2]*z/2,-m[3]*z+C*.42,m[2]*z,m[3]*z);x.restore();return m[3]*z-C*.42}
+function headFace(){if(G.face)return G.face;if(G.swallow)return 'h4';const h=G.cells[0],ahead=(x,y,r)=>{let dx=x-h.x,dy=y-h.y;if(dx>G.W/2)dx-=G.W;if(dx<-G.W/2)dx+=G.W;if(dy>G.H/2)dy-=G.H;if(dy<-G.H/2)dy+=G.H;const f=dx*h.b[0]+dy*h.b[1],s=Math.abs(dx*h.b[1])+Math.abs(dy*h.b[0]);return f>=0&&f<=r&&s<=(r>3?1:.5)};if(G.pig&&!G.pig.go&&ahead(G.pig.x,G.pig.y,4))return 'h3';if(G.food.some(f=>ahead(f.x,f.y,2)))return 'h2';return G.tongue<0?'h1':'h0'}
+function draw(){const cv=$('#cv');X=X&&X.canvas===cv?X:cv.getContext('2d');const x=X,n=G.cells.length,t=G.t,sx=c=>(c.x+.5)*C,sy=c=>(c.y+.5)*C;x.clearRect(0,0,cv.width,cv.height);
+ for(const f of G.fx)if(f.t==='spr'&&f.age>0&&(f.n==='bones'||f.n==='slime')){x.globalAlpha=Math.min(1,(f.life-f.age));spr(x,f.n,(f.x+.5)*C,(f.y+.5)*C,f.w*C*Math.min(1,.4+f.age*4));x.globalAlpha=1}
+ for(const f of G.food){const e=f.mv,q=(f.fx+(f.x-f.fx)*e+.5)*C,hop=f.k==='frog'?Math.sin(Math.PI*e)*C*.5:0,near=dist(f.x,f.y)<=3;let y=(f.fy+(f.y-f.fy)*e+.5)*C-hop,im=f.k==='frog'&&e<1?glow.frog2:f.k==='bird'&&(near||f.gone)?glow.bird2:glow[f.k],z=Math.min(1,f.age*5);if(f.gone){y-=f.gone*C*3;x.globalAlpha=Math.max(0,1-f.gone)}
+  const bob=near?Math.sin(G.time*40)*1.6:Math.sin(G.time*3+f.x)*1.5;x.save();x.translate(q+(near?bob:0),y+(near?0:bob));x.scale((f.flip?-1:1)*z,z);x.drawImage(im,-im.width/2,-im.height/2);x.restore();x.globalAlpha=1}
+ const P=G.pig;if(P){const near=dist(P.x,P.y)<=5,im=P.go?glow.pigrun:near?glow.pigshock:glow.pig,z=Math.min(1,P.age*4);let q=(P.x+.5)*C,y=(P.y+.5)*C;if(P.go){q+=(P.flip?-1:1)*P.go*P.go*C*4;y-=Math.abs(Math.sin(P.go*14))*C*.2;x.globalAlpha=Math.max(0,1.6-P.go)}else if(P.left<4&&Math.floor(G.time*6)%2)x.globalAlpha=.55;x.save();x.translate(q+(near&&!P.go?Math.sin(G.time*45)*2:0),y);x.scale((P.flip&&!near||P.go&&P.flip?-1:1)*z,z*(1+Math.sin(G.time*4)*.02));x.drawImage(im,-im.width/2,-im.height/2);x.restore();x.globalAlpha=1}
+ // body: ready-made tiles for most squares, slices for the tail, the head end and pig bulges
+ const near=new Set();G.cells.forEach((c,i)=>{if(c.pig)for(let j=-2;j<=2;j++)near.add(i+j)});const tailT=G.holdTail?0:t,tl=2.1;// tail tapers over this many squares
+ const along=(i,u)=>(n-1-i)+u-tailT;// distance from the tail tip
+ const width=(i,u)=>{let w=G.cells[i].lump&&i>0?wLump(u):BW;const a=along(i,u);if(a<tl)w=Math.min(w,.035+(BW-.035)*Math.sin(Math.max(0,a)/tl*Math.PI/2)**.8);for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++)if(G.cells[j].pig){const d=Math.abs((j-i)+(u-.5)),grow=Math.min(1,Math.max(0,(j-.3)+t));if(d<2)w=Math.max(w,BW+(1.4-BW)*grow*Math.cos(d/2*Math.PI/2)**1.15)}return w};
+ const slices=(i,u0,u1)=>{const c=G.cells[i],m=Math.max(2,Math.ceil((u1-u0)*18)),P=[];let r=C*.7;for(let k=0;k<=m;k++){const u=u0+(u1-u0)*k/m,q=mid(0,0,c.a,c.b,u),a=along(i,u);let wx=q[0],wy=q[1];if(a<1.6){const s=Math.sin(G.time*7-a*2.4)*C*.09*(1.6-a);wx+=-c.a[1]*s;wy+=c.a[0]*s}const w=width(i,u)*C;r=Math.max(r,w+4);P.push([wx,wy,w])}wrapDraw(sx(c),sy(c),r+C*.3,(cx,cy)=>{x.save();x.translate(cx,cy);strip(x,P,u0*2,u1*2);x.restore()})};
+ const plain=i=>i>0&&along(i,0)>=tl&&!near.has(i);
+ for(let i=n-1;i>0;i--)if(plain(i)){const c=G.cells[i],im=tile[c.a+'|'+c.b+'|'+(c.lump?1:0)];wrapDraw(sx(c),sy(c),C*.65,(cx,cy)=>x.drawImage(im,cx-im.width/2,cy-im.height/2))}else if(!near.has(i))slices(i,i===n-1?tailT:0,1);
+ for(let i=n-1;i>0;i--)if(near.has(i))slices(i,i===n-1?tailT:0,1);
+ const h=G.cells[0];if(t>.03)slices(0,0,t);const a=mid(0,0,h.a,h.b,t),b=mid(0,0,h.a,h.b,Math.max(0,t-.06)),b2=t<.06?[a[0]-h.a[0],a[1]-h.a[1]]:b,an=Math.atan2(a[1]-b2[1],a[0]-b2[0]),fc=headFace();
+ wrapDraw(sx(h)+a[0],sy(h)+a[1],C*2.4,(cx,cy)=>{if(G.state==='dead'){x.save();x.translate(cx+Math.cos(an)*C*.75,cy+Math.sin(an)*C*.75);x.scale(1+Math.sin(G.deadT*6)*.08,1);spr(x,'stars',0,0,C*3.3);x.restore()}const w=G.swallow,len=head(x,fc,cx,cy,an+(G.state==='dead'?Math.sin(G.deadT*9)*.12:0),w?1.25:1);
+  if(w){const q=Math.min(1,w.t/1.05),m=MAP.pigbum,bw=C*2.25*(1-q*.42),bh=bw*m[3]/m[2];x.save();x.translate(cx,cy);x.rotate(an+Math.PI/2);x.translate(0,-len*(.74-q*.3));x.rotate(Math.sin(G.time*26)*.1);x.globalAlpha=q>.8?Math.max(0,(1-q)/.2):1;x.drawImage(art,m[0],m[1],m[2],m[3],-bw/2,-bh,bw,bh);x.restore()}
+  });
+ for(const f of G.fx){const q=(f.x+.5)*C,y=(f.y+.5)*C;if(f.t==='txt'){x.globalAlpha=1-f.age;x.font=`900 ${C*.55}px sans-serif`;x.textAlign='center';x.lineWidth=5;x.strokeStyle='#10200f';x.fillStyle='#ffe066';const yy=Math.max(C*.6,y-f.age*C*1.2-C*.3);x.strokeText(f.s,q,yy);x.fillText(f.s,q,yy);x.globalAlpha=1}
+  else if(f.t==='burp'){x.globalAlpha=Math.min(1,(1.5-f.age)*1.5);spr(x,'burp',q,y-f.age*C*.5,C*(1+f.age*1.3));x.globalAlpha=1}
+  else if(f.t==='spr'&&(f.n==='shell'||f.n==='feathers')){x.globalAlpha=Math.max(0,1-f.age/f.life);spr(x,f.n,q,y+f.age*C*.4,f.w*C*(1+f.age*.3));x.globalAlpha=1}
+  else if(f.t==='spit'){const e=Math.min(1,f.age/.4),m=MAP[f.n],px=(f.x+(f.tx-f.x)*e+.5)*C,py=(f.y+(f.ty-f.y)*e+.5)*C-Math.sin(e*Math.PI)*C*1.4,w=f.w*C;x.save();x.translate(px,py);x.rotate((1-e)*7);const k=w/Math.max(m[2],m[3]);spr(x,f.n,0,0,m[2]*k,m[3]*k);x.restore()}}}
+
+/* ---- controls ---- */
+let T=null;const pl=$('#play');pl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;T={id:e.pointerId,x:e.clientX,y:e.clientY}});
+pl.addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id)return;const dx=e.clientX-T.x,dy=e.clientY-T.y;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;steer(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);T.x=e.clientX;T.y=e.clientY});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>T=null));
+$$('#pad button').forEach(b=>{const d=b.dataset.d.split(',').map(Number);b.onpointerdown=e=>{e.preventDefault();steer(d)}});
+addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();steer(d)}else if(e.key==='Escape'||e.key===' ')pause()});
+addEventListener('contextmenu',e=>e.preventDefault());
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G){size();pause();if(G.state==='pause')draw()}},150)});
+const hub=new URLSearchParams(location.search).get('home');if(hub&&/^https?:/.test(hub)){$('#hub').hidden=false;$('#hub').onclick=()=>location.href=hub}
+/* keep the game on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(async c=>{const b=new URL('.',location.href).href;await c.add(location.origin+location.pathname);for(const f of['art.webp','skin.png','f0.webp','f1.webp','f2.webp'])if(!await c.match(b+f))await c.add(b+f)}).catch(()=>{})}
+</script>
+</body>
+</html>
