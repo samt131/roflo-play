@@ -5,6 +5,7 @@
   {"id":"noughts","emoji":"⭕","name":"Noughts & Crosses","url":"https://roflo-rematch-rivals.lovable.app/?game=ab552bc7-81ed-430c-ac41-5bbe060f5122"},
   {"id":"memory","emoji":"🦊","name":"Memory Pairs","url":"https://samt131.github.io/roflo-play/games/memory/index.html"},
   {"id":"slide","emoji":"🏰","name":"Sliding Puzzle","url":"https://samt131.github.io/roflo-play/games/slide/index.html"},
+  {"id":"knight","emoji":"🐉","name":"Knight vs Dragon","url":"https://samt131.github.io/roflo-play/games/knight/index.html"},
   {"id":"camera","emoji":"📷","name":"Camera","url":"../camera/index.html"},
   {"id":"maths","emoji":"🎸","name":"Rock Stars","url":"roflo://app/com.ttrockstars.app"},
   {"id":"music","emoji":"🎵","name":"Music","url":"../music/index.html"},
