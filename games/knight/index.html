@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10212e">
+<title>Knight vs Dragon</title>
+<style>
+/* ROFLO Knight vs Dragon: a word-guessing game. Self-contained, no server.
+   Spelling words: national curriculum in England, statutory word list for years 3 and 4. */
+:root{--me:#c06bff;--font:"Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#10212e radial-gradient(120% 90% at 50% 0,#1d3a4d,#10212e 65%);color:#fff;font-family:var(--font)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;padding:12px}
+.round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);font-size:21px;padding:0;flex:none}
+h1{margin:0;font-size:32px;font-weight:800}
+.big{border-radius:20px;padding:14px 28px;font-size:21px;font-weight:800;background:var(--me);color:#1b1230;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big.soft{background:rgba(255,255,255,.14);color:#fff}
+.pill{border-radius:24px;height:48px;padding:0 18px;background:rgba(255,255,255,.12);font-size:17px;font-weight:700}
+.pill b{color:var(--me)}
+#who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.names{display:flex;gap:22px}
+.names button{width:220px;height:190px;border-radius:28px;font-size:30px;font-weight:800;color:#1b1230;box-shadow:0 7px 0 rgba(0,0,0,.28)}
+.names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+#home{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1}
+.packs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:center;max-width:920px;width:100%;margin:0 auto}
+.pack{height:196px;border-radius:26px;background:#24405a;box-shadow:0 6px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800;padding:10px}
+.pack:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.pack i{font-style:normal;font-size:54px;line-height:1.1}
+.pack small{font-size:15px;color:#c3d3e0;font-weight:600}
+.meter{width:70%;height:10px;border-radius:5px;background:#132a3a;overflow:hidden}.meter u{display:block;height:100%;background:var(--me);border-radius:5px}
+#play{padding:0;display:flex;flex-direction:column}
+#stage{position:relative;height:50%;flex:none;overflow:hidden}
+#sc{width:100%;height:100%;display:block}
+#top{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:12px;align-items:center}
+#top .round,#score{background:rgba(20,14,46,.6)}
+#score{margin-left:auto;border-radius:24px;padding:12px 18px;font-weight:800;font-size:17px}
+#score b{color:#ffe066;font-size:20px}
+#low{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 12px 10px}
+#clue{font-size:22px;color:#dbe7f0;min-height:42px;display:flex;align-items:center;text-align:center}
+#clue .pill{height:42px}
+#word{display:flex;gap:7px;justify-content:center}
+#word span{border-bottom:5px solid #7f9bb0;text-align:center;font-weight:800;line-height:1.15}
+#word span.in{border-color:#5fe08a}#word span.miss{color:#ff9a7a;border-color:#ff9a7a}
+#keys{display:grid;grid-template-columns:repeat(13,1fr);gap:7px;width:100%;max-width:990px}
+#keys button{height:60px;border-radius:14px;background:#2b4b66;font-size:27px;font-weight:800;padding:0 0 4px;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+#keys button:active{transform:translateY(3px);box-shadow:none}
+#keys .y{background:#2f9b5c}#keys .n{background:#16293a;color:#56708a}
+#keys .y,#keys .n{box-shadow:none}
+#res{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#res h2{margin:0;font-size:27px}#res p{margin:0;font-size:18px;color:#dbe7f0}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.stars{color:#ffd84d;letter-spacing:3px}.stars u{text-decoration:none;color:#4a657a}
+/* the scene: --b = how puffed up the dragon is, --s = sword angle, --x/--y = knight position */
+#sc{--b:0;--s:118deg;--x:0px;--y:0px}
+#sc .kn{transform:translate(var(--x),var(--y));transition:transform .38s ease-in-out}
+#sc .arm{transform-origin:280px 180px;transform:rotate(var(--s));transition:transform .4s cubic-bezier(.3,1.5,.6,1)}
+#sc.fast .arm{transition:transform .11s ease-in}
+#sc .hot{opacity:var(--b);transition:opacity .35s}#sc .face{opacity:calc(var(--b)*.3)}
+#sc .belly{transform-origin:110px 362px;transform:scale(calc(1 + var(--b)*.14));transition:transform .35s cubic-bezier(.3,1.6,.6,1)}
+#sc .head{transform-origin:100px 266px;transform:translateY(calc(var(--b)*-9px)) rotate(calc(var(--b)*7deg));transition:transform .35s cubic-bezier(.3,1.6,.6,1)}
+#sc .ck{transition:transform .35s cubic-bezier(.3,1.7,.6,1)}
+#sc .c1{transform-origin:110px 252px;transform:scale(calc(.8 + var(--b)*1.15))}#sc .c2{transform-origin:66px 256px;transform:scale(calc(.8 + var(--b)*1.25))}
+#sc .brow{opacity:0;transition:opacity .3s}#sc.puff .brow{opacity:1}
+#sc .puffs{opacity:0}#sc.puff .puffs{opacity:calc(var(--b)*1.1)}#sc.puff .puffs{animation:rise 1.6s ease-in-out infinite}
+@keyframes rise{50%{transform:translateY(-7px)}}
+#sc .m-puff,#sc .m-open,#sc .m-tongue,#sc .e-dizzy,#sc .toast,#sc .bonk,#sc .toasted,#sc .stars3,#sc .flame{display:none}
+#sc.puff .m-smile{display:none}#sc.puff .m-puff{display:block}
+#sc.fire .m-puff,#sc.fire .m-smile,#sc.fire .puffs{display:none}#sc.fire .m-open,#sc.fire .flame{display:block}
+#sc .flame{transform-origin:492px 149px;animation:fire .9s ease-out}
+@keyframes fire{0%{transform:scale(0,.3)}18%{transform:scale(1.04,1)}40%{transform:scale(1,.92)}60%{transform:scale(1.03,1.04)}80%{transform:scale(1,.95)}100%{transform:scale(1,1)}}
+#sc.burnt .toast,#sc.burnt .toasted{display:block}#sc.burnt .clean{display:none}
+#sc.dizzy .e-open,#sc.dizzy .m-smile,#sc.dizzy .m-puff{display:none}#sc.dizzy .e-dizzy,#sc.dizzy .m-tongue,#sc.dizzy .stars3{display:block}
+#sc.hit .bonk{display:block}#sc.hit .stars3{display:none}
+#sc .bonk{transform-origin:520px 62px}#sc .toasted{transform-origin:236px 62px}#sc .bonk,#sc .toasted{animation:pop .3s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.15)}}
+#sc.hit .head{transform:translateY(12px) scale(1.06,.86);transition:transform .08s}
+#sc.shake .head,#sc.shake .belly{animation:shk .09s linear infinite}@keyframes shk{25%{translate:-2px 1px}75%{translate:2px -1px}}
+#sc .stars3{transform-origin:520px 62px;animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:rotate(9deg) translateY(3px)}}
+#sc .smoke{animation:rise 1.4s ease-in-out infinite}
+#sc.oops .kn{animation:shk .1s linear 3}
+@media (orientation:portrait){
+ .packs{grid-template-columns:repeat(2,1fr);max-width:540px}.pack{height:220px}
+ #stage{height:33%}#keys{grid-template-columns:repeat(7,1fr)}#keys button{height:66px}
+}
+@media (max-width:520px){.names button{width:150px;height:160px;font-size:24px}h1{font-size:22px}.pack{height:150px;font-size:17px}.pack i{font-size:40px}.pill{padding:0 12px}#keys button{height:52px}#clue{font-size:16px}}
+</style>
+</head>
+<body>
+<section id="who" class="screen" hidden>
+  <h1>Who’s playing?</h1>
+  <div class="names">
+    <button data-w="florence" style="background:#c06bff"><i>F</i>Florence</button>
+    <button data-w="rose" style="background:#ff8a3d"><i>R</i>Rose</button>
+  </div>
+</section>
+<section id="home" class="screen" hidden>
+  <div class="bar"><button class="round" id="hub" aria-label="Home" hidden>🏠</button><h1>Knight vs Dragon</h1>
+    <button class="pill" id="swapWho"></button><button class="round mute" aria-label="Sound"></button></div>
+  <div class="packs" id="packs"></div>
+</section>
+<section id="play" class="screen" hidden>
+  <div id="stage"><div id="top"><button class="round" id="back" aria-label="Back to word packs">◀</button><button class="round mute" aria-label="Sound"></button><div id="score"></div></div></div>
+  <div id="low"><div id="clue"></div><div id="word"></div><div id="keys"></div><div id="res" role="status" hidden></div></div>
+</section>
+<script>
+// 100x100 viewBox pictures. Small helpers keep the art light.
+const c=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const el=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const p=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const l=(d,s,w=3)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const r=(x,y,w,h,q,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${e}/>`;
+const K='#1d2433',W='#fff';
+const eye=(x,y,s=4)=>c(x,y,s,K)+c(x+s*.35,y-s*.35,s*.35,W);
+const big=(x,y,s=9,dx=0,dy=0)=>c(x,y,s,W)+c(x+dx,y+dy,s*.55,K)+c(x+dx+s*.2,y+dy-s*.2,s*.18,W);
+
+const sq=(d)=>l(d,'#9aa3ad',4);
+// knight faces right; feet at y=245. The arm turns around (280,180).
+function knight(t){const a=t?{m:'#4b4b55',d:'#3a3a43',b:'#41414c',f:'#f6c9a0',s:'#55555f',g:'#6a6a72',e:'#33333b'}:{m:'#cfd8e6',d:'#a3b0c6',b:'#3f7be0',f:'#f6c9a0',s:'#e5484d',g:'#ffd257',e:'#6b7894'};
+return (t?p('M232 108C222 96 214 98 206 92C214 90 210 82 220 86C220 76 230 82 232 78C238 90 246 98 246 106Z','#2c2c33')+'<g class="smoke">'+sq('M222 74q-8 -9 0 -17t0 -17M246 78q-8 -9 0 -17t0 -17M270 82q-8 -9 0 -17t0 -15')+'</g>'
+ :p('M246 110C244 84 216 78 194 92C206 94 206 100 200 108C214 104 226 108 238 118Z','#e5484d')+p('M244 106C238 94 222 90 208 94C222 98 234 104 240 114Z','#ff8080'))
++r(230,212,16,28,4,a.d)+r(256,212,16,28,4,a.d)+r(224,234,25,12,6,a.e)+r(253,234,25,12,6,a.e)
++p('M228 168H276L284 222Q252 232 220 222Z',a.b)+r(222,204,60,8,3,a.g)+p('M254 177l3.500 7 7.500 1-5.500 5.500 1.300 7.500-6.800-3.600-6.800 3.600 1.300-7.500-5.500-5.500 7.500-1Z',a.g)+c(230,175,11,a.m)+c(278,176,11,a.m)
++c(252,138,35,a.m)+p('M217 138a35 35 0 0 1 70 0l-4 -10Q252 112 220 128Z',a.d)+el(260,144,24,20,a.f)
++(t?c(252,141,7.5,W)+c(271,141,7.5,W)+c(253,142,3,K)+c(270,142,3,K)+l('M253 155q4 -4 8 0t8 0',K,3)+el(243,151,6,3.5,'#8a8078','opacity=".7" transform="rotate(-25 243 151)"')+el(277,132,5,3,'#8a8078','opacity=".7" transform="rotate(30 277 132)"')+el(262,130,6,2.5,'#8a8078','opacity=".55"'):eye(253,141,4.2)+eye(271,141,4.2)+l('M254 151Q262 159 270 151',K,3)+c(245,150,4,'#ff9fae')+c(278,150,3.500,'#ff9fae'))
++c(226,126,2.500,a.e)+p('M196 172Q213 178 230 172V196Q230 216 213 224Q196 216 196 196Z',a.s,`stroke="${a.m}" stroke-width="4"`)+p('M213 208C200 199 202 186 208 186Q212 186 213 190Q214 186 218 186C224 186 226 199 213 208Z',t?'#6a6a72':W);}
+function arm(t){return '<g class="arm">'+l('M280 180V152',t?'#4b4b55':'#cfd8e6',13)+(t?l('M280 142V76','#8a6a4a',5)+r(268,56,24,30,10,'#f6e7d2')+p('M268 66Q280 58 292 66V60Q290 56 280 56Q270 56 268 62Z','#8a5a34')+c(275,76,3,'#c99a6a')
+ :p('M274 138V84L280 72L286 84V138Z','#f3f7fc')+p('M280 72L286 84V138H280Z','#c5d0e0')+r(266,136,28,7,3.500,'#ffc53d')+r(277,142,6,12,2,'#8a5a3a'))+c(280,152,8.500,t?'#3a3a43':'#a3b0c6')+'</g>';}
+const swirl=(x,y)=>c(x,y,11,W)+l(`M${x} ${y}q4 -3 4 2q-2 6 -8 2q-3 -8 5 -9q9 2 7 10`,K,2.4);
+const DRAGON='<g transform="translate(436 -103) scale(.95)">'+l('M150 344Q196 372 206 330','#3fae76',16)+p('M196 334L206 306L220 332Z','#ff9a3d')
++'<g class="wing">'+p('M112 262C120 206 168 196 192 206C176 216 178 226 184 236C168 234 164 244 164 256C150 250 140 258 134 274Z','#ffb04d')+l('M118 262Q136 224 188 208M124 266Q146 240 182 236','#e8832a',3)+'</g>'
++'<g class="belly">'+el(110,314,54,50,'#4cc585')+el(102,326,32,34,'#d8f5a8')+el(102,326,32,34,'#ff8a2e','class="hot"')+l('M80 312H124M76 326H128M80 340H124','#aed97a',3)+'</g>'
++el(80,362,20,10,'#3fae76')+el(140,362,20,10,'#3fae76')+[72,82,92,132,142,152].map(x=>c(x,366,3,W)).join('')
++'<g class="head">'+p('M58 210L50 180L76 200Z M108 200L120 172L126 206Z','#ffe3a3')+el(88,236,46,38,'#4cc585')+el(88,236,46,38,'#f2603a','class="hot face"')
++'<g class="ck c1">'+c(112,254,13,'#6fdc9f')+c(112,254,13,'#ff7a3a','class="hot"')+'</g><g class="ck c2">'+c(62,256,15,'#6fdc9f')+c(62,256,15,'#ff7a3a','class="hot"')+'</g>'
++'<g class="snout">'+el(72,252,30,19,'#6fdc9f')+c(60,246,3,'#256b48')+c(76,246,3,'#256b48')+'</g>'
++'<g class="m-smile">'+l('M54 260Q72 272 92 260','#256b48',3.5)+p('M62 263l4 8 4 -6Z',W)+'</g><g class="m-puff">'+el(70,262,6,4.500,'#256b48')+'</g><g class="m-open">'+el(56,262,16,13,'#7a1f2e')+el(56,268,9,5,'#ff7a9a')+'</g><g class="m-tongue">'+l('M54 260Q72 270 92 260','#256b48',3.5)+p('M66 263h16v9q-8 11 -16 0Z','#ff7a9a')+'</g>'
++'<g class="e-open">'+big(72,222,11,-1,1)+big(104,222,11,-3,1)+'<g class="brow">'+l('M58 208L82 215M118 208L95 215','#256b48',4.500)+'</g></g><g class="e-dizzy">'+swirl(72,222)+swirl(104,222)+el(90,196,13,11,'#ff8a80')+el(87,192,4,3,'#ffc2bc')+'</g>'
++'</g></g>';
+const FLAME='<g class="flame">'+p('M492 146C430 104 340 104 250 92C274 112 210 112 176 130C216 138 186 158 172 176C230 170 210 196 236 206C330 190 430 186 492 152Z','#ff6a2a')+p('M492 147C430 116 350 120 268 114C288 126 236 130 214 142C250 148 228 160 226 172C330 170 430 172 492 151Z','#ff9f2e')+p('M492 148C440 130 370 132 300 132C314 140 280 144 272 150C350 158 440 162 492 150Z','#ffe066')+'</g>';
+const PUFF='<g class="puffs">'+c(462,112,9,'#dfe6ec')+c(446,98,6.5,'#dfe6ec')+c(466,92,7,'#dfe6ec')+'</g>';
+const starb=(x,y,s,f)=>p(Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?s*.45:s;return(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('')+'Z',f);
+const burst=(x,y,a,b,f)=>p(Array.from({length:24},(_,i)=>{const q=i*Math.PI/12,k=i%2?.72:1;return(i?'L':'M')+(x+a*k*Math.cos(q)).toFixed(1)+' '+(y+b*k*Math.sin(q)).toFixed(1)}).join('')+'Z',f);
+const word=(x,y,t,f)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="${f}">${t}</text>`;
+const BG='<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b3f8f"/><stop offset=".55" stop-color="#d86f9a"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>'+r(-300,-200,1400,600,0,'url(#sky)')+c(395,150,46,'#ffe9b0')+c(395,150,62,'#ffe9b0','opacity=".25"')
++[[60,60],[150,40],[330,48],[640,44],[740,70],[430,30],[20,110],[770,30]].map(s=>starb(s[0],s[1],4,'#fff')).join('')
++p('M-300 210Q0 120 180 180T520 160T1100 170V400H-300Z','#8a4f9a')+p('M-300 226Q60 170 300 206T700 190T1100 210V400H-300Z','#6a3f8c')
++r(84,130,22,60,0,'#54357a')+r(132,130,22,60,0,'#54357a')+r(100,146,40,46,0,'#5f3d88')+p('M80 132L95 104L110 132Z M128 132L143 104L158 132Z','#432a66')+r(91,142,8,11,4,'#ffd257')+r(139,142,8,11,4,'#ffd257')
++r(-300,232,1400,200,0,'#5aa84f')+el(250,247,52,8,'#478c3f')+el(540,249,88,9,'#478c3f')+[[180,250],[330,240],[420,252],[660,248],[90,244],[730,246]].map(g=>l(`M${g[0]} ${g[1]}l-4 -9M${g[0]+5} ${g[1]}l1 -11M${g[0]+10} ${g[1]}l5 -8`,'#7cc96b',3)).join('');
+const SCENE=`<svg id="sc" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${BG}${DRAGON}${PUFF}<g class="kn"><g class="clean">${knight(0)}${arm(0)}</g><g class="toast">${knight(1)}${arm(1)}</g></g>${FLAME}<g class="stars3">${starb(476,64,10,'#ffe066')}${starb(520,48,12,'#fff')}${starb(564,64,10,'#ffe066')}</g><g class="bonk">${burst(520,66,70,36,'#ffe066')}${burst(520,66,58,28,'#fff')}${word(520,75,'BONK!','#e5484d')}</g><g class="toasted">${burst(236,62,86,31,'#ff9a2e')}${burst(236,62,75,24,'#fff3d6')}${word(236,71,'TOASTED!','#b8431f')}</g></svg>`;
+
+const PACKS={"animals": {"t": "Animals", "e": "🐘", "w": [["elephant", "Has a long trunk"], ["giraffe", "The tallest animal on land"], ["penguin", "A bird that swims but can’t fly"], ["dolphin", "A clever sea creature that leaps and clicks"], ["kangaroo", "Hops, and carries its baby in a pouch"], ["hedgehog", "Small, prickly and rolls into a ball"], ["crocodile", "A big reptile with snapping jaws"], ["butterfly", "It used to be a caterpillar"], ["squirrel", "Collects nuts and has a bushy tail"], ["octopus", "Has eight arms"], ["tortoise", "Very slow, and carries its home"], ["flamingo", "A pink bird that stands on one leg"], ["cheetah", "The fastest runner on land"], ["gorilla", "The biggest of the great apes"], ["hamster", "A small pet with stretchy cheeks"], ["badger", "Black and white stripy face, lives in a sett"], ["otter", "Loves rivers and holds hands while sleeping"], ["peacock", "Shows off a fan of colourful feathers"], ["chameleon", "A lizard that can change colour"], ["jellyfish", "Wobbly, and might sting you at sea"], ["leopard", "A big cat with spots"], ["donkey", "Says hee-haw"], ["ostrich", "The biggest bird in the world"], ["panther", "A big black cat"]]}, "food": {"t": "Food", "e": "🍕", "w": [["pancake", "You might toss one in a pan"], ["spaghetti", "Long, thin pasta"], ["strawberry", "A red fruit with seeds on the outside"], ["chocolate", "Made from cocoa beans"], ["broccoli", "A green vegetable like a tiny tree"], ["sandwich", "A filling between slices of bread"], ["pineapple", "Spiky outside, sweet and yellow inside"], ["sausage", "Goes with mash"], ["popcorn", "A cinema snack that goes bang"], ["doughnut", "Often round with a hole"], ["cucumber", "Long, green and cool in a salad"], ["biscuit", "Dunk it in a drink"], ["porridge", "Three bears liked it for breakfast"], ["mushroom", "Grows in woods and looks like an umbrella"], ["avocado", "Green, with one very big stone"], ["omelette", "Made with beaten eggs"], ["carrot", "Orange, crunchy and good for rabbits"], ["cabbage", "A leafy vegetable shaped like a ball"], ["noodles", "Slurp them from a bowl"], ["pizza", "Round, cheesy and cut into slices"], ["cupcake", "A small treat with icing"], ["blueberry", "A tiny fruit the colour of the sky"], ["lasagne", "Layers of pasta, sauce and cheese"], ["honey", "Made by bees"]]}, "space": {"t": "Space", "e": "🚀", "w": [["rocket", "Blasts off from a launch pad"], ["planet", "Earth is one"], ["galaxy", "Billions of stars together"], ["astronaut", "Someone who travels to space"], ["telescope", "Helps you see things far away"], ["Saturn", "Famous for its rings"], ["Jupiter", "The biggest planet"], ["Mercury", "The closest planet to the Sun"], ["Neptune", "The furthest planet from the Sun"], ["comet", "An icy ball with a glowing tail"], ["gravity", "It pulls you back down when you jump"], ["orbit", "The path around a planet or star"], ["eclipse", "When the Moon covers the Sun"], ["meteor", "Also called a shooting star"], ["crater", "A big dent on the Moon"], ["satellite", "It goes round Earth and sends signals"], ["alien", "A visitor from another world"], ["universe", "Everything there is"], ["moonlight", "It shines on you at night"], ["spaceship", "An alien might fly one"], ["helmet", "Worn on the head for a space walk"], ["asteroid", "A big rock flying round the Sun"]]}, "world": {"t": "Around the World", "e": "🌍", "w": [["France", "Home of the Eiffel Tower"], ["Egypt", "Home of the pyramids"], ["Australia", "Home of koalas and kangaroos"], ["Brazil", "Most of the Amazon rainforest is here"], ["Japan", "Home of sushi and Mount Fuji"], ["Scotland", "Bagpipes, kilts and Loch Ness"], ["Canada", "Has a maple leaf on its flag"], ["Iceland", "A chilly island with volcanoes"], ["Spain", "Its capital city is Madrid"], ["Italy", "Shaped like a boot"], ["London", "Where to find Big Ben"], ["Africa", "The continent where wild lions roam"], ["mountain", "Everest is the highest one"], ["volcano", "It can erupt with lava"], ["desert", "Hot, dry and sandy"], ["rainforest", "Wet, green and full of wildlife"], ["Wales", "Has a red dragon on its flag"], ["Ireland", "Famous for shamrocks"], ["Mexico", "Home of tacos"], ["Greece", "Home of the first Olympics"], ["waterfall", "A river tumbling over a cliff"], ["equator", "An imaginary line around the middle of Earth"], ["passport", "You show it when you travel abroad"], ["glacier", "A slow river of ice"]]}, "y3": {"t": "Year 3 Spellings", "e": "📘", "w": [["caught", "She ___ the ball with one hand"], ["naughty", "Badly behaved"], ["arrive", "To get to a place"], ["describe", "Say what something is like"], ["extreme", "As far as you can go"], ["guide", "Someone who shows you the way"], ["surprise", "Something you didn’t expect"], ["earth", "The ground, or our planet"], ["eight", "One more than seven"], ["eighth", "Comes after seventh"], ["fruit", "Apples and pears are this"], ["heart", "It beats in your chest"], ["history", "Learning about the past"], ["minute", "Sixty seconds"], ["quarter", "One of four equal parts"], ["regular", "Happening again and again"], ["remember", "Don’t forget"], ["weight", "How heavy something is"], ["address", "It goes on an envelope"], ["appear", "To come into view"], ["difficult", "Not easy"], ["disappear", "Vanish"], ["grammar", "The rules of a language"], ["pressure", "A pushing force"], ["suppose", "To guess or think"], ["answer", "What you give to a question"], ["early", "Before the usual time"], ["forward", "The opposite of backward"], ["guard", "Someone who keeps watch"], ["heard", "I ___ a noise"], ["imagine", "Picture it in your mind"], ["important", "Really matters"], ["learn", "What you do at school"], ["often", "Lots of times"], ["potatoes", "Chips are made from these"], ["promise", "When you say you definitely will"], ["sentence", "Starts with a capital, ends with a full stop"], ["reign", "What a king or queen does"], ["height", "How tall something is"], ["accidentally", "Not on purpose"], ["actually", "In fact"], ["occasionally", "Now and then"], ["probably", "Very likely"], ["believe", "To think something is true"], ["build", "To make a house or a den"]]}, "y4": {"t": "Year 4 Spellings", "e": "📗", "w": [["mention", "To say something briefly"], ["occasion", "A special event"], ["position", "Where something is"], ["possess", "To own"], ["possession", "Something that belongs to you"], ["question", "It ends with ?"], ["possible", "It could happen"], ["experiment", "A science test"], ["group", "Several people together"], ["increase", "To get bigger"], ["length", "How long something is"], ["material", "Cotton or wool, for example"], ["natural", "Not made by people"], ["opposite", "Hot and cold, for example"], ["straight", "Not bent or curved"], ["bicycle", "It has two wheels and pedals"], ["centre", "The middle"], ["century", "One hundred years"], ["certain", "Completely sure"], ["circle", "A perfectly round shape"], ["decide", "Make up your mind"], ["exercise", "It keeps you fit"], ["experience", "Something you have done or lived through"], ["medicine", "It helps when you’re ill"], ["notice", "To spot something"], ["recent", "Not long ago"], ["busy", "With lots to do"], ["business", "A company, like Dad’s"], ["different", "Not the same"], ["favourite", "The one you like best"], ["February", "The shortest month"], ["interest", "Wanting to know more"], ["library", "A place full of books to borrow"], ["ordinary", "Nothing special"], ["separate", "Keep apart"], ["breath", "Air in, air out. Take a deep ___"], ["breathe", "What your lungs help you do"], ["calendar", "It shows the days and months"], ["complete", "Finished, with nothing missing"], ["consider", "Think about carefully"], ["continue", "Keep going"], ["island", "Land with water all around"], ["particular", "This one and no other"], ["peculiar", "Odd or unusual"], ["perhaps", "Maybe"], ["popular", "Liked by lots of people"], ["purpose", "The reason for doing something"], ["special", "Better than usual"], ["strange", "Odd or unusual"], ["strength", "How strong you are"], ["woman", "One grown-up lady"], ["women", "More than one grown-up lady"], ["famous", "Known by lots of people"], ["various", "Several kinds"], ["knowledge", "What you know"], ["enough", "As much as you need"], ["though", "Rhymes with go"], ["although", "Even if. Rhymes with go"], ["thought", "An idea in your head"], ["through", "In one side and out the other"], ["therefore", "For that reason"]]}};
+const LIVES=8,PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_knight_v1';
+let S={who:null,mute:false,florence:{},rose:{}};
+try{const o=localStorage.getItem(KEY);if(o)Object.assign(S,JSON.parse(o));else for(const k of['roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>S[S.who],rec=k=>me()[k]||(me()[k]={done:[],again:[],crowns:0});
+$('#stage').insertAdjacentHTML('afterbegin',SCENE);const sc=$('#sc');
+let ac;
+function ctx(){ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(fs,d=.12,type='sine',v=.13){if(S.mute)return;try{ctx();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d*.8;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
+let nb;
+function whoosh(d,f,v){if(S.mute)return;try{ctx();if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;q.type='lowpass';q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f/3,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q);q.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}}
+function muteUI(){$$('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}
+$$('.mute').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();tone([660])});
+function show(id){['who','home','play'].forEach(x=>$('#'+x).hidden=x!==id)}
+function start(){muteUI();if(!PEOPLE[S.who])return show('who');document.documentElement.style.setProperty('--me',PEOPLE[S.who].c);home()}
+$$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});
+$('#swapWho').onclick=()=>show('who');
+let G=null,wins=0,losses=0;
+function home(){G=null;$('#swapWho').innerHTML=`<b>${PEOPLE[S.who].n}</b> · Change`;
+ $('#packs').innerHTML=Object.entries(PACKS).map(([k,P])=>{const q=rec(k),n=q.done.length;return `<button class="pack" data-k="${k}"><i>${P.e}</i>${P.t}<span class="meter"><u style="width:${n/P.w.length*100}%"></u></span><small>${n} of ${P.w.length} words${q.crowns?' · 👑 '+q.crowns:''}</small></button>`}).join('');
+ $$('.pack').forEach(b=>b.onclick=()=>{wins=losses=0;begin(b.dataset.k)});show('home')}
+const set=(k,v)=>sc.style.setProperty(k,v);
+/* words she missed come back after a few others */
+function pick(k){const P=PACKS[k],q=rec(k);const left=P.w.filter(w=>!q.done.includes(w[0])),fresh=left.filter(w=>!q.again.includes(w[0]));
+ const back=q.again.length&&(!fresh.length||(q.again.length>=1&&q.since>=3));
+ if(back){q.since=0;return left.find(w=>w[0]===q.again[0])||left[0]}
+ q.since=(q.since||0)+1;return fresh[Math.floor(Math.random()*fresh.length)]||left[0]}
+function begin(k){const [w,clue]=pick(k);G={k,w,clue,lo:w.toLowerCase(),hit:new Set(),bad:0,over:false,used:false};
+ sc.setAttribute('class','');set('--b',0);set('--s','118deg');set('--x','0px');set('--y','0px');
+ $('#keys').innerHTML=[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-c="${c}">${c}</button>`).join('');$$('#keys button').forEach(b=>b.onclick=()=>guess(b.dataset.c));
+ $('#keys').hidden=$('#clue').hidden=false;$('#res').hidden=true;
+ const spell=k[0]==='y';if(spell)showClue();else{$('#clue').innerHTML='<button class="pill">💡 Clue</button>';$('#clue button').onclick=showClue}
+ score();draw();show('play')}
+function showClue(){G.used=true;$('#clue').textContent=G.clue}
+function score(){$('#score').innerHTML=`Knight <b>${wins}</b> &nbsp; Dragon <b>${losses}</b>`}
+function draw(end){const n=G.w.length,W=Math.min(innerWidth-24,990),s=Math.min(58,Math.floor((W-7*(n-1))/n));
+ $('#word').innerHTML=[...G.w].map((c,i)=>{const h=G.hit.has(G.lo[i]);return `<span class="${h?'in':end?'miss':''}" style="width:${s}px;font-size:${Math.round(s*.8)}px">${h||end?c:'&nbsp;'}</span>`}).join('');
+ $('#word').setAttribute('aria-label',[...G.w].map((c,i)=>G.hit.has(G.lo[i])||end?c:'blank').join(' '))}
+addEventListener('resize',()=>{if(G)draw(G.over)});
+addEventListener('keydown',e=>{const c=e.key.toLowerCase();if(/^[a-z]$/.test(c)&&!$('#play').hidden)guess(c)});
+function guess(c){if(!G||G.over)return;const b=$(`#keys [data-c="${c}"]`);if(b.disabled)return;b.disabled=true;
+ if(G.lo.includes(c)){b.className='y';G.hit.add(c);draw();const f=[...G.lo].filter(x=>G.hit.has(x)).length/G.lo.length;set('--s',(118-96*f)+'deg');tone([440+f*330,660+f*330],.1,'triangle');if(f===1)win()}
+ else{b.className='n';G.bad++;set('--b',(G.bad/LIVES).toFixed(3));sc.classList.add('puff');whoosh(.35,500+G.bad*110,.22);if(G.bad>=LIVES)lose()}}
+const later=(g,t,f)=>setTimeout(()=>{if(G===g)f()},t);
+function win(){const g=G;g.over=true;wins++;const q=rec(g.k),P=PACKS[g.k];if(!q.done.includes(g.w))q.done.push(g.w);q.again=q.again.filter(x=>x!==g.w);
+ let crown=false;if(q.done.length>=P.w.length){crown=true;q.crowns++;q.done=[];q.again=[]}save();
+ later(g,350,()=>{set('--x','165px');set('--y','-34px');tone([330,494],.12,'triangle')});
+ later(g,760,()=>{sc.classList.add('fast');set('--s','54deg')});
+ later(g,870,()=>{sc.classList.remove('puff');sc.classList.add('hit','dizzy');set('--b',0);tone([190,120],.13,'square',.12);tone([880],.25,'sine',.1)});
+ later(g,1650,()=>{sc.classList.remove('hit','fast');set('--x','0px');set('--y','0px');set('--s','20deg');tone([523,659,784,1047],.16)});
+ later(g,2050,()=>{score();const st=g.bad<=1?3:g.bad<=4?2:1;result(`<span class="stars">${'★'.repeat(st)}<u>${'★'.repeat(3-st)}</u></span> ${crown?'Pack champion! 👑':['','Phew, close one!','Good work!','Perfect bonk!'][st]}`,crown?`You’ve solved every word in ${P.t}. It starts again from here.`:g.bad?'':'Not one wrong letter!')})}
+function lose(){const g=G;g.over=true;losses++;const q=rec(g.k);if(!q.again.includes(g.w))q.again.push(g.w);save();sc.classList.add('shake');
+ later(g,650,()=>{sc.classList.remove('shake');sc.classList.add('fire');whoosh(1.1,2600,.4)});
+ later(g,1000,()=>{sc.classList.add('burnt');set('--s','38deg')});
+ later(g,1600,()=>{sc.classList.remove('fire','puff');set('--b',0);tone([392,330,262],.2,'triangle')});
+ later(g,2100,()=>{score();draw(true);result('Toasted!','You’ll get another go at this one soon.')})}
+function result(h,p){const R=$('#res');$('#keys').hidden=$('#clue').hidden=true;R.innerHTML=`<h2>${h}</h2>${p?`<p>${p}</p>`:''}<div class="row"><button class="big" id="nx">Next word</button><button class="big soft" id="pk">Word packs</button></div>`;R.hidden=false;
+ const k=G.k;$('#nx').onclick=()=>begin(k);$('#pk').onclick=home}
+$('#back').onclick=home;
+const hub=new URLSearchParams(location.search).get('home');
+if(hub&&/^https?:/.test(hub)){$('#hub').hidden=false;$('#hub').onclick=()=>location.href=hub}
+start();
+/* keep a copy on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(c=>c.add(location.origin+location.pathname)).catch(()=>{})}
+</script>
+</body>
+</html>
