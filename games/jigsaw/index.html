@@ -214,7 +214,9 @@ function cut(){const d=Math.min(devicePixelRatio||1,1.5),c=G.c,w=(1+2*G.pad)*c;c
 function stamp(p){const x=G.dx,c=G.c*G.d;x.save();x.translate((p.x-G.pad)*c,(p.y-G.pad)*c);drawPiece(x,p,c);x.restore()}
 const waiting=()=>G.order.map(i=>G.ps[i]).filter(p=>!p.done&&!p.at&&(!G.edges||p.edge));
 function put(p,x,y,s){p.px=x;p.py=y;p.s=s;p.el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
-function lay(){if(!G||!G.im||G.done)return;if(G.edges&&!waiting().length)G.edges=false;const T=$('#tray').getBoundingClientRect(),B=$('#board').getBoundingClientRect(),w=(1+2*G.pad)*G.c;let cols,rows,tgt=G.n<=3?165:G.n===4?140:118;cols=Math.max(2,Math.floor(T.width/tgt));rows=Math.max(1,Math.floor(T.height/tgt));
+function settle(){const r=G.ps.filter(q=>!q.done);if(r.length===1&&r[0].at&&!D){const p=r[0];if(Math.hypot(p.at[0]-p.x,p.at[1]-p.y)<.8){p.done=true;if(p.el)p.el.remove();p.el=null;safeStamp(p)}p.at=null}return G.ps.every(q=>q.done)}
+const safeStamp=p=>{try{stamp(p)}catch(e){}};
+function lay(){if(!G||!G.im||G.done)return;if(settle())return finish();if(G.edges&&!waiting().length)G.edges=false;const T=$('#tray').getBoundingClientRect(),B=$('#board').getBoundingClientRect(),w=(1+2*G.pad)*G.c;let cols,rows,tgt=G.n<=3?165:G.n===4?140:118;cols=Math.max(2,Math.floor(T.width/tgt));rows=Math.max(1,Math.floor(T.height/tgt));
  const per=cols*rows,L=waiting();G.pages=Math.max(1,Math.ceil(L.length/per));G.page=Math.min(G.page,G.pages-1);const cw=T.width/cols,ch=T.height/rows,s=Math.min(1,(Math.min(cw,ch)-2)/w);
  G.ps.forEach(p=>{if(p.done)return;p.el.style.display='none'});
  L.slice(G.page*per,G.page*per+per).forEach((p,i)=>{p.el.style.display='';p.el.style.zIndex=4;put(p,T.left+(i%cols)*cw+(cw-w*s)/2,T.top+Math.floor(i/cols)*ch+(ch-w*s)/2,s)});
@@ -228,14 +230,14 @@ function grab(e,p){if(D&&(e.isPrimary||e.pointerId===D.id))letGo();if(D||!G||G.d
 function drag(e){if(D&&e.pointerId===D.id)put(D.p,e.clientX-D.ox,e.clientY-D.oy,1)}
 function drop(e){if(!D||e.pointerId!==D.id)return;const p=D.p;p.el.onpointermove=p.el.onpointerup=p.el.onpointercancel=p.el.onlostpointercapture=null;p.el.classList.remove('lift');D=null;
  const B=$('#board').getBoundingClientRect(),x=(p.px-B.left)/G.c+G.pad,y=(p.py-B.top)/G.c+G.pad;
- const left=G.ps.filter(q=>!q.done).length;if(Math.hypot(x-p.x,y-p.y)<(left===1?.8:G.n===3?.38:.32)){p.done=true;p.at=null;stamp(p);p.el.remove();p.el=null;const f=$('#flash');f.className='';f.style.cssText=`left:${p.x*G.c}px;top:${p.y*G.c}px;width:${G.c}px;height:${G.c}px`;f.offsetWidth;f.className='go';tone([560,840],.08,'triangle');
+ const left=G.ps.filter(q=>!q.done).length;if(Math.hypot(x-p.x,y-p.y)<(left===1?.8:G.n===3?.38:.32)){p.done=true;p.at=null;safeStamp(p);p.el.remove();p.el=null;const f=$('#flash');f.className='';f.style.cssText=`left:${p.x*G.c}px;top:${p.y*G.c}px;width:${G.c}px;height:${G.c}px`;f.offsetWidth;f.className='go';tone([560,840],.08,'triangle');
   if(G.ps.every(q=>q.done))return finish()}
  else if(x>-.5&&y>-.5&&x<G.n-.5&&y<G.n-.5)p.at=[Math.min(G.n-1,Math.max(0,x)),Math.min(G.n-1,Math.max(0,y))];else p.at=null;
- keep();lay()}
+ lay();if(G&&!G.done)keep()}
 function keep(){me().cur={k:G.k,n:G.n,seed:G.seed,g:G.faint,d:G.ps.filter(p=>p.done).map(p=>p.i),l:G.ps.filter(p=>p.at).map(p=>[p.i,+p.at[0].toFixed(3),+p.at[1].toFixed(3)])};save()}
 $('#next').onclick=()=>{G.page++;lay()};$('#prev').onclick=()=>{G.page--;lay()};$('#edges').onclick=()=>{G.edges=!G.edges;G.page=0;lay()};$('#faint').onclick=()=>{G.faint=!G.faint;lay()};
 const pk=on=>{$('#board').classList.toggle('peek',on);$('#peek').classList.toggle('on',on)};$('#peek').onpointerdown=e=>{e.preventDefault();pk(true)};['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>pk(false)));
-function finish(){const g=G;g.done=true;$('#gap').hidden=true;const q=rec(g.k),first=!q.done.length;if(!q.done.includes(g.n))q.done.push(g.n);delete me().cur;save();$('#count').textContent='Finished!';tone([523,659,784,1047],.2);setTimeout(()=>{if(G===g)explore(true)},900)}
+function finish(){const g=G;g.done=true;$('#gap').hidden=true;G.ps.forEach(p=>{if(p.el)p.el.remove();p.el=null});const q=rec(g.k),first=!q.done.length;if(!q.done.includes(g.n))q.done.push(g.n);delete me().cur;save();$('#count').textContent='Finished!';tone([523,659,784,1047],.2);setTimeout(()=>{if(G===g)explore(true)},900)}
 
 /* ---- horrible secrets ---- */
 function explore(just){G.ps.forEach(p=>p.el&&p.el.remove());G.done=G.ex=true;const P=PICS[G.k];$('#tray').hidden=$('#tools').hidden=true;$('#facts').hidden=$('#ftools').hidden=false;$('#board').className='ex';$('#ghost').src=G.k+'.webp';const D=$('#done');D.width=D.width;
