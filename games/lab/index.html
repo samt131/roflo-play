@@ -78,7 +78,7 @@ const OBJ={spoon:['metal spoon',1],key:['iron key',1],coin:['copper coin',1],foi
 const NAMES={bat:'battery',bulb:'bulb',buz:'buzzer',mot:'motor',sw:'switch',gap:'gap',dead:'battery'};
 const PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}},RANK=['Lab Assistant','Junior Scientist','Scientist','Senior Scientist','Chief Scientist'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_lab_v1',R=n=>Math.floor(Math.random()*n),shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
-const fresh=()=>({m:[0,0,0,0,0,0],d:[],pred:0,sort:0,sh:[],rep:0,st:0});let S={who:null,mute:false,florence:fresh(),rose:fresh()};
+const fresh=()=>({m:[0,0,0,0,0,0],d:[],pred:0,sort:0,sh:[],big:[],rep:0,st:0});let S={who:null,mute:false,florence:fresh(),rose:fresh()};
 try{const o=localStorage.getItem(KEY);if(o){const j=JSON.parse(o);S.who=j.who;S.mute=!!j.mute;for(const k in PEOPLE)Object.assign(S[k],j[k])}else for(const k of['roflo_potion_v1','roflo_snake_v1','roflo_jigsaw_v1','roflo_knight_v1','roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},me=()=>S[S.who],awake=()=>me().m.filter(n=>n>4).length,rank=()=>{const a=awake();return a===6&&Object.keys(DISC).every(k=>me().d.includes(k))?4:a>5?3:a>3?2:a>1?1:0};
 
@@ -171,7 +171,7 @@ function book(){snd.tap();const m=me();veil(`<div class="hd"><h2>${PEOPLE[S.who]
 function ideas(ks,tag,then,last,chart){if(!ks.length)return then();const k=ks[0],q=DISC[k],more=ks.length>1;$('#veil').innerHTML='<div id="idea"></div>';const e=$('#idea');e.innerHTML=(tag?`<div class="tag">${tag}</div>`:'')+`<div class="w">${q[0]}</div>`;
  if(chart){const c=document.createElement('div');c.innerHTML=chart;e.append(c)}else{const p=document.createElement('div');p.className='pics';q[2].forEach(([s,t,l])=>{const d=document.createElement('div');const c=icon(mk(),s,150,130);d.append(c);if(k==='facing'&&p.children.length)c.style.transform='scaleX(1)';if(l)d.append(l);if(t){const b=document.createElement('b');b.className=t;b.textContent=t==='y'?'✓':'✕';d.append(b)}p.append(d)});e.append(p)}
  const s=document.createElement('div');s.className='s';s.textContent=q[1];e.append(s);e.append(btn(more?'Next':last,()=>{snd.tap();$('#veil').innerHTML='<div class="box" id="box"></div>';$('#veil').hidden=true;more?ideas(ks.slice(1),'One more thing!',then,last):then()}));$('#veil').hidden=false;snd.ting()}
-function found(k){if(!k||me().d.includes(k))return false;me().d.push(k);save();return true}
+function found(k){const m=me();if(!k||m.big.includes(k))return false;m.big.push(k);if(!m.d.includes(k))m.d.push(k);save();return true}
 
 function chief(f){snd.good();veil(`<canvas style="width:190px;height:190px"></canvas><h2>Promoted to Chief Scientist!</h2><p>Every monster is awake and your notebook is full. The whole lab is yours!</p><div class="row"></div>`);icon($('#box canvas'),'b4',190,190);$('#box .row').append(btn('Hooray!',f))}
 /* plug, battery or neither */
