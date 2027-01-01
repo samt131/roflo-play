@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#bfe3fb">
+<title>Monster Lab</title>
+<style>
+/* ROFLO Monster Lab: build real series circuits to wake the monsters. Self-contained, no server. */
+:root{--me:#c06bff;--ink:#14304a;--font:"Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe3fb;color:var(--ink);font-family:var(--font);overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+[hidden]{display:none!important}
+#cv{position:absolute;inset:0;touch-action:none}
+.screen{position:absolute;inset:0;pointer-events:none}.screen>*{pointer-events:auto}
+.round{width:46px;height:46px;border-radius:50%;background:#fff;font-size:20px;padding:0;flex:none;box-shadow:0 3px 0 rgba(20,48,74,.25)}
+h1{margin:0;font-size:30px;font-weight:900}
+.big{border-radius:18px;padding:13px 26px;font-size:20px;font-weight:800;background:#1f8f4e;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big.soft{background:#fff;color:var(--ink)}
+.pill{border-radius:23px;height:46px;padding:0 16px;background:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 3px 0 rgba(20,48,74,.25)}
+.pill canvas{width:34px;height:34px}
+.bar{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:center;gap:8px}.bar h1{flex:1;min-width:0}
+#who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.names{display:flex;gap:22px}
+.names button{width:220px;height:190px;border-radius:28px;font-size:30px;font-weight:800;color:#1b1230;box-shadow:0 7px 0 rgba(0,0,0,.28)}
+.names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+#cards{position:absolute;left:12px;right:12px;top:64px;bottom:76px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px}
+#cards button{background:rgba(255,255,255,.93);border-radius:22px;border:3px solid #2f86c9;display:flex;align-items:center;gap:6px;text-align:left;padding:6px 10px;min-height:0;overflow:hidden;box-shadow:0 4px 0 rgba(20,48,74,.25)}
+#cards button canvas{height:100%;max-height:170px;width:44%;object-fit:contain;flex:none}
+#cards b{display:block;font-size:20px;line-height:1.1}#cards span{font-size:15px;font-weight:700;line-height:1.25;display:block;margin-top:4px}
+#cards .lock{filter:grayscale(1);opacity:.62}#cards .full{border-color:#1f8f4e;background:#eafbe9}
+.pips{display:flex!important;gap:5px}.pips i{width:15px;height:15px;border-radius:50%;background:#cfdbe6}.pips i.y{background:#1f8f4e}
+#foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;justify-content:center}
+#say{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;border-radius:20px;padding:5px 14px 5px 6px;font-size:18px;font-weight:700;line-height:1.22;box-shadow:0 3px 0 rgba(20,48,74,.25)}
+#say canvas{width:64px;height:60px;flex:none}
+#go{position:absolute;background:none;padding:0}#go canvas{width:100%;height:100%}
+#ask{position:absolute;background:#fff;border-radius:22px;border:4px solid #2f86c9;padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:20px;font-weight:800;z-index:5}
+#ask .big{padding:12px 20px;background:#2f6fb5}
+#card{position:absolute;background:#fffdf4;border-radius:24px;border:4px solid #2f86c9;padding:14px 18px;font-size:19px;font-weight:600;line-height:1.35;display:flex;flex-direction:column;gap:9px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:auto}
+#card h2{margin:0;font-size:25px}#card .p{font-size:17px;color:#35536e}#card .new{background:#fff0b8;border-radius:14px;padding:8px 12px;font-size:17px}
+#card .row{margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ch{display:flex;align-items:flex-end;gap:22px;height:112px;border-bottom:3px solid var(--ink);padding:0 14px;align-self:center}.ch div{width:96px;background:#ffc21a;border-radius:8px 8px 0 0;position:relative}.ch.snd div{background:#e5484d}
+.chl{display:flex;gap:22px;align-self:center;font-size:15px;font-weight:800;padding:0 14px}.chl span{width:96px;text-align:center}
+#tab{position:absolute;display:flex;gap:6px;flex-wrap:wrap}#tab span{background:#fff;border-radius:14px;padding:3px 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:4px;box-shadow:0 2px 0 rgba(20,48,74,.2)}#tab canvas{width:40px;height:26px}
+.veil{position:absolute;inset:0;background:rgba(15,45,75,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
+.box{background:#fffdf4;border:4px solid #2f86c9;border-radius:28px;padding:16px 22px;width:680px;max-width:100%;max-height:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.box h2{margin:0;font-size:28px}.box p{margin:0;font-size:19px;line-height:1.4}.box.wide{width:990px;height:100%}
+.hd{display:flex;width:100%;align-items:center;gap:10px}.hd h2{flex:1;text-align:left}
+.list{flex:1;min-height:0;overflow-y:auto;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;touch-action:pan-y;align-content:start;text-align:left}
+.list div{background:#eaf5fd;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.3}.list b{display:block;font-size:18px;margin-bottom:2px}.list .no{opacity:.5}
+#sortpic{width:220px;height:190px}.bins{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.bins .big{background:#2f6fb5}
+@media (max-width:640px){.names button{width:min(220px,42vw)}h1{font-size:23px}#cards{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#cards button{flex-direction:column;text-align:center;justify-content:center}#cards button canvas{width:80%;height:56%}.pips{justify-content:center}#foot .big{padding:13px 14px;font-size:17px}.hd h2{font-size:22px}#say{font-size:16.5px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<section id="who" class="screen" hidden><h1>Who’s in the lab?</h1><div class="names">
+ <button data-w="florence" style="background:#c06bff"><i>F</i>Florence</button><button data-w="rose" style="background:#ff8a3d"><i>R</i>Rose</button></div></section>
+<section id="home" class="screen" hidden><div class="bar"><button class="round" id="hub" aria-label="Home" hidden>🏠</button><h1>Monster Lab</h1><div class="pill" id="rank"></div><button class="pill" id="swapWho"></button><button class="round mute" aria-label="Sound"></button></div>
+ <div id="cards"></div><div id="foot"></div></section>
+<section id="play" class="screen" hidden><div class="bar"><button class="round" id="quit" aria-label="Back to the lab">◀</button><button class="round mute" aria-label="Sound"></button></div>
+ <div id="say"><canvas></canvas><div></div></div><button id="go" aria-label="Test it"><canvas></canvas></button><div id="tab"></div><div id="ask" hidden></div><div id="card" hidden></div></section>
+<div id="veil" class="veil" hidden><div class="box" id="box"></div></div>
+<script>
+const MAP={"m0_2":["m0",0,0,263,277,120,275],"m0_3":["m0",265,0,239,271,119,270],"m0_0":["m0",506,0,204,268,96,268],"m0_1":["m0",712,0,202,268,95,268],"m1_3":["m0",0,279,256,268,102,266],"m1_2":["m0",258,279,274,262,124,263],"m1_0":["m0",534,279,245,261,124,261],"m1_1":["m0",0,549,244,260,123,261],"m2_3":["m0",246,549,237,245,90,243],"m2_2":["m0",485,549,259,234,116,235],"m2_1":["m0",746,549,215,232,109,232],"m2_0":["m0",0,811,219,229,98,229],"m3_0":["m1",0,0,198,275,98,274],"m3_1":["m1",200,0,197,275,97,274],"m3_2":["m1",399,0,254,275,122,274],"m3_3":["m1",655,0,229,274,127,273],"m5_2":["m1",0,277,257,272,113,271],"m5_3":["m1",259,277,231,272,66,271],"m5_0":["m1",492,277,224,271,112,269],"m4_2":["m1",718,277,259,270,124,268],"m5_1":["m1",0,551,224,270,113,268],"m4_1":["m1",226,551,224,268,114,266],"m4_3":["m1",452,551,257,268,138,266],"m4_0":["m1",711,551,224,266,114,265],"pod":["p0",0,0,342,349],"o5":["p0",344,0,256,284,119,283],"o4":["p0",602,0,258,278,126,277],"o3":["p0",0,351,246,277,119,276],"o0":["p0",248,351,247,276,125,275],"o1":["p0",497,351,274,268,132,267],"s3":["p0",773,351,186,220],"s0":["p0",0,630,192,216],"s2":["p0",194,630,206,214],"s1":["p0",402,630,202,208],"o2":["p0",606,630,206,202,103,200],"go":["p0",0,848,246,172],"gone":["p0",248,848,244,171],"book":["p0",494,848,194,128],"pants":["p0",690,848,106,78],"bulb":["p1",0,0,226,198,113,123],"bulbon":["p1",228,0,227,197,114,121],"swo":["p1",457,0,230,189,115,113],"mot":["p1",689,0,234,175,116,99],"buz":["p1",0,200,230,170,115,95],"broom":["p1",232,200,133,155],"lmeter":["p1",367,200,96,155],"smeter":["p1",465,200,92,155],"fridge":["p1",559,200,126,150],"b4":["p1",687,200,126,150],"robot":["p1",815,200,147,148],"coin":["p1",0,372,146,146],"teddy":["p1",148,372,130,144],"kettle":["p1",280,372,143,143],"swc":["p1",425,372,231,142,115,66],"dead":["p1",658,372,234,142,117,66],"washer":["p1",0,520,140,142],"b1":["p1",142,520,141,142],"b2":["p1",285,520,141,142],"b3":["p1",428,520,141,142],"bat":["p1",571,520,232,141,116,66],"sock":["p1",805,520,180,140],"duck":["p1",0,664,154,140],"bike":["p1",156,664,194,140],"toaster":["p1",352,664,161,135],"remote":["p1",515,664,130,134],"clip":["p1",647,664,107,129],"candle":["p1",756,664,113,124],"glass":["p1",871,664,111,120],"key":["p1",0,806,188,96],"foil":["p1",190,806,194,94],"clock":["p1",386,806,150,94],"torch":["p1",538,806,156,91],"comb":["p1",696,806,212,87],"wspoon":["p1",0,904,190,75],"spoon":["p1",192,904,192,68],"nail":["p1",386,904,184,64],"pencil":["p1",572,904,182,44]};
+const MON=[{n:'Bogsworth',t:'Make a loop'},{n:'Fuzzball',t:'Will it work?'},{n:'Grumbles',t:'Switches'},{n:'Granny Stitch',t:'What carries electricity?'},{n:'Peepers',t:'Fair tests'},{n:'Finley',t:'Find the fault'}];
+const DISC={loop:['A complete loop','Electricity only flows when there is a complete loop, with no gaps at all. It can’t stop halfway. It either goes all the way round or doesn’t flow.'],two:['Two connections','A bulb needs joining up on both sides. One wire is never enough.'],buzzer:['Buzzers','A buzzer turns electricity into sound.'],motor:['Motors','A motor turns electricity into movement. Fans, toys and washing machines all have one.'],cell:['Cells','One battery is also called a cell. It pushes the electricity round the loop. No cell, no push.'],open:['Switches','An open switch makes a gap, so everything stops. A closed switch completes the loop.'],anywhere:['A switch works anywhere','It doesn’t matter which side of the bulb the switch is on. A gap anywhere stops the whole loop.'],metal:['Conductors','Materials that let electricity through are called conductors. Metals are good ones.'],insul:['Insulators','Materials that block electricity are called insulators. Plastic, wood, rubber and wool are all insulators. That’s why wires have plastic round them.'],material:['It’s what it’s made of','A metal spoon works and a wooden spoon doesn’t. The shape doesn’t matter. The material does.'],pencil:['The sneaky pencil','Pencil lead is really graphite. It isn’t a metal, but it still lets electricity through. The bulb is dimmer because it isn’t as good as metal.'],more:['More cells','Adding cells gives a bigger push, so bulbs get brighter and buzzers get louder.'],share:['Sharing','Two bulbs in one loop share the push from the cell, so both are dimmer than one on its own.'],fair:['Fair tests','Change one thing and keep everything else the same. Then you know what made the difference.'],over:['Too much push','Too many cells can break a bulb. Always use the number of batteries a gadget asks for.'],dead:['Flat batteries','A cell has chemicals inside that make the push. When they’re used up, the battery is flat.'],facing:['Which way round?','Cells in a row must face the same way. If two face opposite ways, their pushes cancel out. Check this when a toy won’t work!'],mains:['Danger: plug sockets','Plug sockets are far stronger than batteries and can kill. Only experiment with small batteries, never with sockets.']};
+const OBJ={spoon:['metal spoon',1],key:['iron key',1],coin:['copper coin',1],foil:['kitchen foil',1],nail:['steel nail',1],pencil:['pencil lead',.5],wspoon:['wooden spoon',0],sock:['woolly sock',0],duck:['rubber duck',0],comb:['plastic comb',0],candle:['wax candle',0],teddy:['teddy bear',0]};
+const NAMES={bat:'battery',bulb:'bulb',buz:'buzzer',mot:'motor',sw:'switch',gap:'gap',dead:'battery'};
+const PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}},RANK=['Lab Assistant','Junior Scientist','Scientist','Senior Scientist','Chief Scientist'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_lab_v1',R=n=>Math.floor(Math.random()*n),shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const fresh=()=>({m:[0,0,0,0,0,0],d:[],pred:0,sort:0});let S={who:null,mute:false,florence:fresh(),rose:fresh()};
+try{const o=localStorage.getItem(KEY);if(o){const j=JSON.parse(o);S.who=j.who;S.mute=!!j.mute;for(const k in PEOPLE)Object.assign(S[k],j[k])}else for(const k of['roflo_potion_v1','roflo_snake_v1','roflo_jigsaw_v1','roflo_knight_v1','roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},me=()=>S[S.who],awake=()=>me().m.filter(n=>n>4).length,rank=()=>{const a=awake();return a===6&&Object.keys(DISC).every(k=>me().d.includes(k))?4:a>5?3:a>3?2:a>1?1:0};
+
+/* ---- sound ---- */
+let ac,hum;
+function ctx(){ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f0,f1,d,type='sine',v=.14,wait=0,wob=0){if(S.mute)return;try{ctx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);if(wob){const l=ac.createOscillator(),q=ac.createGain();l.frequency.value=wob;q.gain.value=f0*.25;l.connect(q);q.connect(o.frequency);l.start(t);l.stop(t+d)}o.start(t);o.stop(t+d)}catch(e){}}
+// the buzzer and motor keep going for as long as the loop is complete
+function drone(b,m){try{if(!hum){if(S.mute||(!b&&!m))return;ctx();const mk=(t,f)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();return{o,g}};hum={b:mk('square',300),m:mk('sawtooth',70)}}hum.b.g.gain.value=S.mute?0:Math.min(.09,b*.028);hum.b.o.frequency.value=280+Math.min(3,b)*25;hum.m.g.gain.value=S.mute||!m?0:.03;hum.m.o.frequency.value=50+Math.min(3,m)*30}catch(e){}}
+const snd={tap(){tone(520,620,.07)},snap(){tone(700,1000,.06,'triangle',.12)},off(){tone(400,240,.09,'triangle',.1)},press(){tone(180,90,.12,'square',.1)},good(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.2,'triangle',.12,i*.09))},no(){tone(300,250,.18,'triangle',.12);tone(250,190,.28,'triangle',.12,.18)},burp(){tone(130,55,.75,'sawtooth',.15,0,19)},wake(){tone(300,900,.35,'sine',.13,0,10)},snore(){tone(90,60,.7,'sawtooth',.05,0,14);tone(300,500,.5,'sine',.02,.8)},zap(){for(let i=0;i<9;i++)tone(200+R(1800),90,.1,'sawtooth',.1,i*.08);tone(80,30,.9,'square',.12,.2)},ting(){tone(2200,2100,.5,'sine',.1)}};
+function muteUI(){$$('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}$$('.mute').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();drone(0,0);snd.tap()});
+
+/* ---- pictures ---- */
+const IM={};let left=5;for(const n of['m0','m1','p0','p1','room']){const i=new Image();i.onload=()=>{if(!--left)start()};i.src=n+'.webp';IM[n]=i}
+function spr(x,k,cx,cy,w,h){const m=MAP[k];if(!w)w=h*m[3]/m[4];if(!h)h=w*m[4]/m[3];x.drawImage(IM[m[0]],m[1],m[2],m[3],m[4],cx-w/2,cy-h/2,w,h)}
+function fit(x,k,cx,cy,w,h){const m=MAP[k],z=Math.min(w/m[3],h/m[4]);spr(x,k,cx,cy,m[3]*z,m[4]*z)}
+function icon(c,k,w,h){c.width=w*2;c.height=h*2;fit(c.getContext('2d'),k,w,h,w*2*.97,h*2*.97);return c}
+const mk=()=>document.createElement('canvas');
+function stand(x,k,px,py,z,sq=1,rot=0){const m=MAP[k];x.save();x.translate(px,py);x.rotate(rot);x.scale(z/Math.sqrt(sq),z*sq);x.drawImage(IM[m[0]],m[1],m[2],m[3],m[4],-m[5],-m[6],m[3],m[4]);x.restore()}
+
+/* ---- circuits. Each brass terminal takes ONE wire, so everything is always a simple series loop ---- */
+let G=null;// G.P parts by slot, G.W wires [{s,t,S,T,c}], t/T: 0 left terminal, 1 right terminal
+const LOAD={bulb:1,buz:1,mot:1};
+const wireAt=(s,t)=>G.W.find(w=>(w.s===s&&w.t===t)||(w.S===s&&w.T===t)),other=(s,t)=>{const w=wireAt(s,t);return!w?null:w.s===s&&w.t===t?{s:w.S,t:w.T}:{s:w.s,t:w.t}};
+function walk(s,out){const path=[];let c=s,o=out;for(let i=0;i<20;i++){path.push({s:c,o});const n=other(c,o);if(!n)return{path,end:{s:c,t:o}};if(n.s===s)return{path,end:n.t===1-out?null:{s:c,t:o}};c=n.s;o=1-n.t}return{path,end:{s:c,t:o}}}
+function solve(){const P=G.P,bats=P.map((p,i)=>p&&(p.k==='bat'||p.k==='dead')?i:-1).filter(i=>i>=0);if(!bats.length){return{code:'nobat'}}let best=null;
+ const rate={ok:9,over:9,insul:6,empty:6,switch:6,dead:5,oppose:5,short:4,gap:3,nowire:1};
+ for(const b of bats){const f=walk(b,1);let r;if(f.end){const q=walk(b,0);r={code:f.path.length+q.path.length===2?'nowire':'gap',at:[f.end,q.end],path:f.path}}
+  else{const path=f.path;let V=0,n=0,res=0,dead=0,gap=null,kinds={};path.forEach(({s,o})=>{const p=P[s];kinds[p.k]=(kinds[p.k]||0)+1;if(p.k==='bat')V+=(o===(p.flip?1:0))?1:-1;if(p.k==='dead')dead=1;if(LOAD[p.k])n++;if(p.k==='sw'&&!p.on)gap=gap||{code:'switch',at:[{s}]};if(p.k==='gap'){const c=p.obj?OBJ[p.obj][1]:-1;if(c===-1)gap=gap||{code:'empty',at:[{s}]};else if(!c)gap=gap||{code:'insul',at:[{s}],obj:p.obj};else if(c<1)res=1}});
+   V=Math.abs(V);r=gap?Object.assign(gap,{path,kinds}):dead?{code:'dead',path,kinds}:!V?{code:'oppose',path,kinds}:!n?{code:'short',path,kinds}:{code:V/n>=3.5?'over':'ok',V,n,b:V/(n+res),path,kinds}}
+  if(!best||rate[r.code]>rate[best.code])best=r}return best}
+const he=o=>({spoon:'A metal spoon',key:'The iron key',coin:'The copper coin',foil:'Kitchen foil',nail:'The steel nail',pencil:'Pencil lead',wspoon:'A wooden spoon',sock:'A woolly sock',duck:'A rubber duck',comb:'A plastic comb',candle:'A wax candle',teddy:'A teddy bear'})[o];
+function whyNot(r){return{nobat:'There’s no battery, so nothing is pushing the electricity round.',nowire:'Nothing is joined up yet. Drag from one brass button to another to make a wire.',gap:'There’s a gap, so nothing flows at all. Join up the red circles to finish the loop.',switch:'The switch is open. That’s a gap, so nothing flows. Tap the switch to close it.',empty:'There’s nothing in the gap, so the loop is broken.',insul:r.obj?he(r.obj)+' won’t let electricity through. Try something made of metal.':'',dead:'The loop is complete, but that battery looks flat. No push, no flow.',oppose:'The batteries face opposite ways, so their pushes cancel out. Tap one to turn it round.',short:'That loop has a battery but nothing to power. In real life the wires would get very hot, so never join a battery straight to itself.'}[r.code]}
+
+/* ---- the 30 experiments ----  P: [kind,slot,extras]   W: [slot,terminal,slot,terminal] */
+const b=(s,x)=>['bat',s,x],L2=[[0,0,1,0],[0,1,1,1]],L3=[[0,1,1,1],[1,0,2,1],[2,0,0,0]],L4=[[0,1,1,0],[1,1,2,1],[2,0,3,1],[3,0,0,0]];
+const EXP=[
+ [()=>{const k=R(2);return{q:'Wake up {n}’s eyes! Drag from one brass button to the other to add the missing wire.',n:2,P:[['bulb',0],b(1)],W:[L2[k]],need:{bulb:1},d:'loop',why:'The loop is complete, so electricity flows all the way round and lights the bulb.'}},
+  ()=>({q:'This buzzer needs joining up. How many wires will it take?',n:2,P:[['buz',0],b(1)],W:[],need:{buz:1},d:'two',d2:'buzzer',why:'It took two wires: one out from the battery and one back again.'}),
+  ()=>({q:'Put the battery and the motor on the board, then wire them up.',n:2,P:[],tray:['bat','mot'],W:[],need:{mot:1},d:'motor',why:'You made a loop from scratch, and the motor turned electricity into movement.'}),
+  ()=>({q:'Light {n}’s eyes and sound the buzzer, all in one loop.',n:3,P:[['bulb',0]],tray:['buz','bat'],W:[],need:{bulb:1,buz:1},d:'cell',why:'One big loop can power more than one thing. The electricity goes through them all.'}),
+  ()=>({q:'Final wake-up! Use all four parts in one loop.',n:4,P:[],tray:['bulb','mot','bat','bat'],W:[],need:{bulb:1,mot:1,bat:2},why:'Four parts, four wires, one complete loop. Brilliant engineering!'})],
+ [()=>({q:'Look carefully at this circuit before you press the button.',n:2,P:[['bulb',0],b(1)],W:L2,look:1,need:{bulb:1},d:'loop',why:'Follow it with your finger. It goes all the way round with no gaps, so it works.'}),
+  ()=>{const k=R(2);return{q:'What about this one? Follow the wires with your finger.',n:2,P:[['bulb',0],b(1)],W:[L2[k]],look:1,need:{bulb:1},d:'two',why:'One wire wasn’t enough. Once both sides were joined, the loop was complete.'}},
+  ()=>({q:'Three parts this time. Will it work?',n:3,P:[['buz',0],['bulb',1],b(2)],W:L3,look:1,need:{bulb:1,buz:1},d:'buzzer',why:'It’s a bigger loop, but still a complete one, so everything works.'}),
+  ()=>({q:'Lots of wires here. Is anything missing?',n:3,P:[['bulb',0],['buz',1]],W:[],W0:[[0,1,1,1]],tray:['bat'],look:1,need:{bulb:1,buz:1},d:'cell',why:'There was no battery, so there was nothing to push the electricity. You need a push and a loop.'}),
+  ()=>{const k=R(4);return{q:'The trickiest one yet. Check every join.',n:4,P:[['bulb',0],['mot',1],b(2,{flip:1}),b(3,{flip:1})],W:L4.filter((_,i)=>i!==k),look:1,need:{bulb:1,mot:1},d:'loop',why:'One tiny gap stopped everything, even the parts a long way from it.'}}],
+ [()=>({q:'Build a loop with a switch in it, then tap the switch to turn {n} on and off.',n:3,P:[['bulb',0],b(2)],tray:['sw'],W:[],need:{bulb:1,sw:1},tog:1,d:'open',why:'Closed switch: complete loop. Open switch: a gap. That’s all a light switch does.'}),
+  ()=>({q:'Every wire is in place. Look at the switch. Will the bulb light?',n:3,P:[['bulb',0],['sw',1],b(2)],W:L3,look:1,need:{bulb:1,sw:1},d:'open',why:'The open switch was a gap. Closing it completed the loop.'}),
+  ()=>({q:'Build a burp button! {n} should only burp when the switch is closed.',n:3,P:[],tray:['buz','sw','bat'],W:[],need:{buz:1,sw:1},tog:1,d:'buzzer',why:'You’ve made a doorbell. A real one works in just the same way.'}),
+  ()=>({q:'Now the switch is on the other side of the bulb. Will it still turn it on and off?',n:3,P:[['bulb',0],b(1),['sw',2,{on:1}]],W:L3,look:1,tog:1,need:{bulb:1,sw:1},d:'anywhere',why:'It makes no difference where the switch goes. A gap anywhere stops the whole loop.'}),
+  ()=>({q:'Put a switch in charge of the bulb and the motor.',n:4,P:[],tray:['bulb','mot','sw','bat'],W:[],need:{bulb:1,mot:1,sw:1},tog:1,why:'One switch controls everything in the loop. That’s a torch and a fan in one!'})],
+ [['spoon','duck','sock'],['wspoon','spoon','key'],['coin','candle','comb'],['teddy','foil','nail'],['comb','pencil','key']].map((o,i)=>()=>({q:['We’ve run out of wire! Which of these will fill the gap? Tap one to test it.','Two spoons. Will they both work? Tap one to test it.','More things from the drawer. Predict first, then test.','One of these is very cuddly. Test them all.','Watch the pencil carefully. It’s sneaky.'][i],n:3,P:[['bulb',0],['gap',1],b(2)],W:L3,objs:o,lock:1,need:{bulb:1},d:['metal','material','insul','metal','pencil'][i],d2:i===0?'insul':0,why:['The metal spoon worked. The rubber duck and the woolly sock didn’t.','The metal spoon and the iron key worked. The wooden spoon didn’t, even though it’s the same shape.','Copper is a metal, so the coin worked. Wax and plastic don’t let electricity through.','Foil and steel are both metals. The teddy is soft, lovely and no use at all.','The pencil worked, but the bulb was dimmer. It’s the best conductor here that isn’t a metal.'][i]})),
+ [()=>({q:'First test: one battery. Press the button to measure the light.',n:3,stages:[{n:2,P:[['bulb',0],b(1)],W:L2,l:'1 battery'},{n:3,P:[['bulb',0],b(1,{flip:1}),b(2,{flip:1})],W:L3,l:'2 batteries'}],ask3:'We’ve added a battery and changed nothing else. The bulb will be…',ans:2,lock:1,need:{bulb:1},d:'more',d2:'fair',why:'Two batteries gave a bigger push, so the bulb got brighter.'}),
+  ()=>({q:'First test: one bulb. Press the button to measure the light.',n:3,stages:[{n:2,P:[['bulb',0],b(1)],W:L2,l:'1 bulb'},{n:3,P:[['bulb',0],['bulb',1],b(2)],W:L3,l:'2 bulbs'}],ask3:'Still one battery, but now there are two bulbs. Each bulb will be…',ans:0,lock:1,need:{bulb:1},d:'share',d2:'fair',why:'The bulbs had to share the push from one battery, so each was dimmer.'}),
+  ()=>({q:'First test: one battery. Press the button to measure the sound.',n:3,snd:1,stages:[{n:2,P:[['buz',0],b(1)],W:L2,l:'1 battery'},{n:4,P:[['buz',0],b(1),b(2,{flip:1}),b(3,{flip:1})],W:L4,l:'3 batteries'}],ask3:'Three batteries now. Still one buzzer. It will be…',ans:2,lock:1,need:{buz:1},d:'more',d2:'fair',why:'More batteries, bigger push, louder buzzer. Cover your ears!'}),
+  ()=>({q:'Challenge: make the bulb as bright as you can with these parts.',n:4,P:[],tray:['bulb','bulb','buz','bat','bat','bat'],W:[],need:{bulb:1},min:2.9,tell:'It lights, but it could be much brighter! Use every battery, and give the bulb nothing to share with.',why:'All three batteries and just one bulb, so nothing had to share the push.'}),
+  ()=>({q:'Professor Spark says this is a terrible idea. Use FOUR batteries and one bulb!',n:6,P:[['bulb',0]],tray:['bat','bat','bat','bat'],W:[],need:{bulb:1},over:1,tell:'It works, but we need all four batteries in the loop for this one.',d:'over',why:'Far too much push! A real bulb would have broken, so never do this at home.'})],
+ [()=>({q:'{n} won’t wake up. Something in this circuit is broken. Find it and fix it.',n:3,P:[['bulb',0],['buz',1],['dead',2,{swap:1}]],W:L3,tray:['bat'],need:{bulb:1,buz:1},d:'dead',why:'The battery was flat. You swapped it for a fresh one.'}),
+  ()=>{const k=R(4);return{q:'Another fault! Follow the loop all the way round.',n:4,P:[['bulb',0],['buz',1],b(2,{flip:1}),b(3,{flip:1})],W:L4.filter((_,i)=>i!==k),need:{bulb:1,buz:1},d:'loop',why:'A missing wire left a gap. You found it and closed the loop.'}},
+  ()=>{const k=R(2);return{q:'Every wire is there and both batteries are new. So what’s wrong?',n:3,P:[['mot',0],b(1,{flip:k}),b(2,{flip:1-k})],W:L3,need:{mot:1},d:'facing',why:'One battery was the wrong way round, so the two were pushing against each other.'}},
+  ()=>{const o=['wspoon','comb','sock'][R(3)];return{q:'Somebody used the wrong thing to fill the gap. Swap it for something better.',n:3,P:[['bulb',0],['gap',1,{obj:o}],b(2)],W:L3,tray:['o:duck','o:key','o:candle'],need:{bulb:1},d:'insul',why:'You swapped an insulator for a conductor, so the electricity could get through.'}},
+  ()=>{const k=R(4);return{q:'The last mystery. There are TWO things wrong here.',n:4,P:[['bulb',0],['sw',1],['mot',2],['dead',3,{swap:1,flip:1}]],W:L4.filter((_,i)=>i!==k),tray:['bat'],need:{bulb:1,mot:1,sw:1},d:'dead',why:'You tracked down every fault, one at a time. That’s how real engineers do it.'}}]];
+
+/* ---- layout ---- */
+const cv=$('#cv'),X=cv.getContext('2d');let L={};
+function place(q,x,y,w,h){const e=$(q).style;e.left=x+'px';e.top=y+'px';e.width=w==null?'':w+'px';e.height=h==null?'':h+'px'}
+function cardAt(b){place('#card',L.bd[0],0,L.bd[2],null);const e=$('#card').style;e.top='auto';e.bottom=b+'px';e.maxHeight=(L.H-L.bd[1]-b)+'px'}
+function layout(){const W=innerWidth,H=innerHeight,port=H>W*1.05;cv.width=W;cv.height=H;L={W,H,port};
+ if(port){const ch=Math.min(H*.25,250),y1=128,th=G&&G.free?184:Math.max(104,H*.125);L.pod=[8,y1,W*.56,ch];L.bd=[8,y1+ch+8,W-16,H-(y1+ch+8)-th-16];L.tr=[8,H-th-4,W-16,th-4];place('#say',112,8,W-120,null);$('#say').style.minHeight='104px';place('#go',W*.6,y1+ch*.24,W*.37,ch*.62);place('#tab',W*.58,y1,W*.41,null);place('#ask',L.tr[0],L.tr[1]-20,L.tr[2],L.tr[3]+20);cardAt(8)}
+ else{const lw=Math.min(310,W*.3),th=Math.max(96,H*.185);L.pod=[6,58,lw,H*.56];L.bd=[lw+14,82,W-lw-22,H-82-th-14];L.tr=[lw+14,H-th-6,W-lw-22,th];place('#say',lw+14,6,W-lw-22,70);$('#say').style.minHeight='';place('#go',lw*.14,58+H*.56+6,lw*.74,H-(58+H*.56)-14);place('#tab',lw+22,88,lw,null);place('#ask',L.tr[0],L.tr[1],L.tr[2],L.tr[3]);cardAt(6)}}
+function slots(){const n=G.n,[x,y,w,h]=L.bd,o=[];let gr,cols,rows;if(n===2){cols=1.6;rows=2;gr=[[.8,0],[.8,1]]}else if(n===3){cols=2;rows=2;gr=[[1,0],[1.5,1],[.5,1]]}else if(n===4){cols=2;rows=2;gr=[[.5,0],[1.5,0],[1.5,1],[.5,1]]}else if(L.port){cols=2;rows=3;gr=[[.5,0],[1.5,0],[1.5,1],[.5,1],[.5,2],[1.5,2]]}else{cols=3;rows=2;gr=[[.5,0],[1.5,0],[2.5,0],[2.5,1],[1.5,1],[.5,1]]}
+ const ch=h/rows;L.z=Math.min((w/cols-64)/229,(ch-10)/205,1.02);for(const g of gr)o.push([x+g[0]*w/cols,y+(g[1]+.5)*ch+30*L.z]);return o}
+const TX=92;const term=(s,t)=>{const p=L.sl[s];return[p[0]+(t?1:-1)*TX*L.z,p[1]]};
+addEventListener('resize',()=>{layout();if(G)L.sl=slots();draw()});
+
+/* ---- screens ---- */
+let mode='home',last=0,time=0,raf=0;
+function show(id){mode=id;['who','home','play'].forEach(x=>$('#'+x).hidden=x!==id);$('#veil').hidden=true}
+function start(){layout();muteUI();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!PEOPLE[S.who])return show('who');document.documentElement.style.setProperty('--me',PEOPLE[S.who].c);home()}
+$$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});$('#swapWho').onclick=()=>show('who');
+const btn=(t,f,c='')=>{const b=document.createElement('button');b.className='big '+c;b.textContent=t;b.onclick=f;return b};
+function home(){drone(0,0);G=null;const m=me(),r=rank();$('#swapWho').textContent=PEOPLE[S.who].n;$('#swapWho').style.background=PEOPLE[S.who].c;$('#rank').innerHTML='';if(r)$('#rank').append(icon(mk(),'b'+r,34,34));$('#rank').append(RANK[r]);
+ const c=$('#cards');c.innerHTML='';MON.forEach((q,i)=>{const open=i===0||m.m[i-1]>4||m.m[i]>0,b=document.createElement('button'),n=m.m[i];b.className=n>4?'full':open?'':'lock';b.append(icon(mk(),'m'+i+'_'+(n>4?3:n>2?1:0),130,150));const d=document.createElement('div');d.innerHTML=`<b>${q.n}</b><span>${q.t}</span>`+(open?`<span class="pips">${[0,1,2,3,4].map(k=>`<i class="${k<n?'y':''}"></i>`).join('')}</span>`:'<span>🔒 Wake '+MON[i-1].n+' first</span>');b.append(d);b.onclick=()=>{if(!open)return snd.no();snd.tap();begin(i,n>4?0:n)};c.append(b)});
+ const f=$('#foot');f.innerHTML='';if(m.m[0]>4)f.append(btn('Free Lab',free));f.append(btn('Plug or battery?',sortGame,m.m[0]>4?'soft':'soft'),btn(`Notebook ${m.d.length}/${Object.keys(DISC).length}`,book,'soft'));show('home')}
+function veil(h,wide){$('#box').className='box'+(wide?' wide':'');$('#box').innerHTML=h;$('#veil').hidden=false}
+function book(){snd.tap();const m=me();veil(`<div class="hd"><h2>${PEOPLE[S.who].n}’s Notebook</h2><div class="pill">${m.pred} right predictions</div><button class="round" id="x" aria-label="Close">✕</button></div><div class="list">${Object.keys(DISC).map(k=>m.d.includes(k)?`<div><b>${DISC[k][0]}</b>${DISC[k][1]}</div>`:'<div class="no"><b>Not discovered yet</b>Keep experimenting!</div>').join('')}</div>`,true);$('#x').onclick=home}
+function found(k){if(!k||me().d.includes(k))return'';me().d.push(k);save();return`<div class="new"><b>New in your notebook: ${DISC[k][0]}</b><br>${DISC[k][1]}</div>`}
+
+function chief(f){snd.good();veil(`<canvas style="width:190px;height:190px"></canvas><h2>Promoted to Chief Scientist!</h2><p>Every monster is awake and your notebook is full. The whole lab is yours!</p><div class="row"></div>`);icon($('#box canvas'),'b4',190,190);$('#box .row').append(btn('Hooray!',f))}
+/* plug, battery or neither */
+const SORT=[['toaster',0],['kettle',0],['fridge',0],['washer',0],['torch',1],['remote',1],['robot',1],['clock',1],['teddy',2],['bike',2],['candle',2],['broom',2]],HINT=['It has a plug, so it uses mains electricity from a socket.','There’s no plug. It has batteries inside.','It doesn’t use electricity at all.'];
+function sortGame(){snd.tap();const q=shuf(SORT).slice(0,10);let i=0,ok=0;const next=()=>{if(i>=q.length){const m=me(),nb=ok>m.sort;if(nb)m.sort=ok;save();const r0=rank(),nw=found('mains');snd.good();veil(`<canvas style="width:150px;height:150px"></canvas><h2>${ok} out of 10</h2><p><b>Stop! Remember this one.</b> Our batteries are small and safe. Plug sockets are not. <b>Never, ever experiment with a plug socket.</b></p><p>${nw?'That’s in your notebook now. ':''}${nb?'':'Your best is '+m.sort+'.'}</p><div class="row"></div>`);icon($('#box canvas'),'s3',150,150);$('#box .row').append(btn('Play again',sortGame),btn('Back to the lab',()=>r0<4&&rank()===4?chief(home):home(),'soft'));return}
+  veil(`<div class="hd"><h2>Plug, battery or neither?</h2><div class="pill">${i+1} of 10</div><button class="round" id="x" aria-label="Close">✕</button></div><canvas id="sortpic"></canvas><p id="sm" style="min-height:54px">How does this one get its power?</p><div class="bins"></div>`);$('#x').onclick=home;icon($('#sortpic'),q[i][0],220,190);['Plug','Battery','Neither'].forEach((t,k)=>$('.bins').append(btn(t,()=>{const r=k===q[i][1];if(r)ok++;r?snd.ting():snd.no();$('#sm').innerHTML=`<b>${r?'Yes!':'Not quite.'}</b> ${HINT[q[i][1]]}`;const n=btn(i<9?'Next':'Finish',()=>{i++;next()});$('.bins').innerHTML='';$('.bins').append(n)})))};next()}
+
+/* ---- running an experiment ---- */
+const COL=['#e5383b','#1d78c9','#2a9d4a','#f08a00','#8a3fd1','#14304a'];
+function load(c){G.n=c.n;G.P=Array(c.n).fill(null);(c.P||[]).forEach(([k,s,x])=>G.P[s]=Object.assign({k,pre:1},x));G.W=[];(c.W||[]).concat(c.W0||[]).forEach((w,i)=>G.W.push({s:w[0],t:w[1],S:w[2],T:w[3],c:COL[i%6]}));G.tray=(c.tray||[]).slice();L.sl=slots();G.on=false;G.r=null;G.t=0;G.marks=null;drone(0,0)}
+function begin(i,e){G={i,e,T:EXP[i][e](),bars:[],st:0,res:[],seen:{},fx:[],first:true,pred:null,fails:0,wob:0,mood:0};const T=G.T;layout();load(T.stages?T.stages[0]:T);G.edit=!T.look&&!T.lock;if(T.objs)G.tray=T.objs.map(o=>'o:'+o);show('play');$('#card').hidden=$('#ask').hidden=true;$('#tab').innerHTML='';$('#go').hidden=false;goBtn();say(T.q);snd.snore()}
+function free(){snd.tap();const a=me().m.map((n,i)=>n>4?i:-1).filter(i=>i>=0);G={i:a[R(a.length)],free:1,T:{need:{}},bars:[],fx:[],res:[],seen:{},edit:true,wob:0,mood:0};layout();load({n:6,P:[],W:[]});G.tray=['bat','bulb','buz','mot','sw','gap','o:spoon','o:pencil','o:duck'];show('play');$('#card').hidden=$('#ask').hidden=true;$('#tab').innerHTML='';$('#go').hidden=false;goBtn();say('Build anything you like! Press the button to switch the power on. Drag parts off the board to put them away.')}
+function say(t,f='s0'){$('#say div').innerHTML=t.replace(/\{n\}/g,MON[G.i].n);icon($('#say canvas'),f,64,60)}
+function goBtn(){icon($('#go canvas'),G&&G.on?'gone':'go',200,140)}
+$('#go').onclick=()=>{if(!G||G.busy)return;if(G.on){if(G.free||G.T.tog){power(false);return}return}snd.press();if(G.free)return power(true);const T=G.T;
+ if(T.objs)return say('Tap one of the objects below to test it.');
+ if(T.stages){if(G.st===1&&G.pred==null)return;return power(true)}
+ if(G.first)return predict('What’s your prediction?',['It will work','It won’t work'],k=>{G.pred=k===0;power(true)});power(true)};
+function predict(q,o,f){G.busy=1;const a=$('#ask');a.innerHTML=`<span>${q}</span>`;o.forEach((t,k)=>a.append(btn(t,()=>{snd.tap();a.hidden=true;G.busy=0;f(k)})));a.hidden=false}
+function power(v){G.on=v;G.t=0;G.marks=null;G.judged=0;goBtn();if(!v){drone(0,0);G.r=null;if(!G.free)snd.off();return}update()}
+// work the circuit out again after every change while the power is on
+function update(){if(!G.on)return;const o=G.r&&(G.r.code==='ok'||G.r.code==='over'),r=G.r=solve(),n=r.code==='ok'||r.code==='over';G.marks=n?null:r.at||null;G.path=(n||r.code==='short')?route(r.path):null;
+ if(n!==o){if(n){G.t=0;if(r.code==='over'){snd.zap();G.zap=1.2;G.fx=[];if(G.i===2)G.fx.push({k:'pants',t:0})}else{if(r.kinds.buz)snd.burp();if(r.kinds.bulb)snd.wake()}}else{drone(0,0);if(o)snd.off()}}
+ if(n){drone(r.code==='over'?0:(r.kinds.buz?r.b:0),r.kinds.mot?r.b:0);G.seen.on=1}else if(r.code==='switch')G.seen.off=1;
+ if(G.free)say(n?(r.code==='over'?'WHOA! Far too much push! A real bulb would break.':r.b>1.4?'Lots of push there. Look at it go!':r.b<.6?'It works, but lots of parts are sharing the push.':'It’s alive! A complete loop.'):whyNot(r),n?(r.code==='over'?'s2':'s1'):'s0')}
+function needs(r){const T=G.T;for(const k in T.need)if((r.kinds[k]||0)<T.need[k])return'It works! But we need the '+NAMES[k]+' in the loop too.';if(T.min&&(!r.kinds.bulb||r.V/r.n<T.min))return T.tell;if(T.over&&r.code!=='over')return T.tell;return''}
+function tickTest(){const T=G.T,r=G.r;if(!r||G.judged||G.free)return;const n=r.code==='ok'||r.code==='over';
+ if(G.first&&G.pred!=null&&!T.stages&&G.t>.2){G.hit=G.pred===(n&&!needs(r)||n);if(G.hit){me().pred++;save()}G.first=false}
+ if(n){const m=needs(r);if(m){if(G.t>1.6){G.judged=1;say(m);setTimeout(g=>{if(G===g&&G.on){G.edit=true;power(false)}},2600,G)}return}
+  if(T.tog&&!(G.seen.on&&G.seen.off)){if(G.t>1)say('It works! Now tap the switch to turn it off.','s1');return}
+  if(G.t>(T.over?2.4:1.9)){G.judged=1;T.stages?stage():win()}}
+ else{if(T.tog&&G.seen.on&&G.seen.off&&G.t>.9){G.judged=1;win();return}
+  if(r.code==='switch'){if(G.t>.8){say('Nothing is flowing, because the open switch is a gap. Tap the switch to close it.');G.edit=true}return}
+  if(G.t>1.1){G.judged=1;G.fails++;snd.no();G.edit=true;say(whyNot(r),'s0');const g=G,mk=G.marks;setTimeout(()=>{if(G===g&&G.on&&G.judged){power(false);G.marks=mk}},1500)}}}
+function stage(){const T=G.T,r=G.r;G.bars.push({l:T.stages[G.st].l,v:r.b});if(G.st===0){G.busy=1;const g=G;setTimeout(()=>{if(G!==g)return;G.st=1;load(T.stages[1]);goBtn();say(T.snd?'We’ve written that down. Here’s the second test.':'We’ve written that reading down. Here’s the second test.');predict(T.ask3,T.snd?['quieter','the same','louder']:['dimmer','the same','brighter'],k=>{G.pred=k;G.hit=k===T.ans;if(G.hit){me().pred++;save()}snd.press();power(true)})},900)}else win()}
+/* testing objects in the gap */
+function testObj(o){if(G.busy||G.on)return;G.P[1].obj=o;snd.snap();say(`The ${OBJ[o][0]}. Will it let electricity through?`);predict(he(o)+' will…',['light the bulb','do nothing'],k=>{G.pred=k===0;G.on=true;G.busy=1;snd.press();goBtn();G.t=0;G.judged=1;update();const works=OBJ[o][1]>0,hit=G.pred===works,g=G;if(hit){me().pred++;save()}G.hits=(G.hits||0)+(hit?1:0);say(`${hit?'You predicted it!':'Surprise!'} ${works?(OBJ[o][1]<1?'It works, but look how dim the bulb is.':he(o)+' lets electricity through. It’s a conductor.'):he(o)+' blocks electricity. It’s an insulator.'}`,hit?'s1':'s2');if(!works)snd.no();
+  setTimeout(()=>{if(G!==g)return;G.busy=0;G.res.push(o);const s=document.createElement('span');s.append(icon(mk(),o,40,26),works?'✔':'✘');s.style.color=works?'#14743b':'#b3261e';$('#tab').append(s);G.tray=G.tray.filter(q=>q!=='o:'+o);if(!G.tray.length)return win();power(false);G.P[1].obj=null;say('Written down. Tap the next one.')},2900)})}
+function win(){const T=G.T,m=me(),i=G.i,e=G.e;G.busy=1;G.won=1;const firstTime=m.m[i]===e,r0=rank();if(firstTime)m.m[i]=e+1;const nw=found(T.d)+found(T.d2);save();const last=e===4;G.mood=last?1:0;if(last&&!T.over){snd.good()}else if(!T.over)snd.good();
+ const g=G;setTimeout(()=>{if(G!==g)return;const c=$('#card');let p='';if(T.objs)p=`You predicted ${G.hits||0} out of 3 correctly.`;else if(G.hit!=null)p=G.hit?'Your prediction was right!':'Your prediction was wrong this time. Scientists learn most from those.';
+  let ch='';if(G.bars.length){const mx=Math.max(...G.bars.map(q=>q.v));ch=`<div class="ch ${T.snd?'snd':''}">${G.bars.map(q=>`<div style="height:${Math.round(q.v/mx*96)}%"></div>`).join('')}</div><div class="chl">${G.bars.map(q=>`<span>${q.l}</span>`).join('')}</div>`}
+  const was=rank();say(last?'You did it! {n} is wide awake!':T.over?'My eyebrows! Let’s never do that again.':'Excellent work! Let’s write that down.',T.over?'s2':'s1');c.innerHTML=`<h2>${last?MON[i].n+' is awake!':T.over?'KABOOM!':'It works!'}</h2>${ch}<div>${T.why}</div>${p?`<div class="p">${p}</div>`:''}${nw}<div class="row"></div>`;const row=c.querySelector('.row');
+  if(!last)row.append(btn('Next experiment',()=>{snd.tap();begin(i,e+1)}));else if(i<5&&m.m[i+1]<5)row.append(btn('Meet '+MON[i+1].n,()=>{snd.tap();begin(i+1,m.m[i+1])}));row.append(btn('Back to the lab',home,'soft'));c.hidden=false;
+  if(last&&firstTime){const a=awake();if(a===2||a===4||a===6){snd.good();veil(`<canvas style="width:170px;height:170px"></canvas><h2>Promoted to ${RANK[rank()]}!</h2><p>${a===6?'You’ve woken every single monster. '+(rank()<4?'Fill your whole notebook to become Chief Scientist.':'And your notebook is full. Extraordinary!'):'You’ve woken '+a+' monsters. Keep experimenting!'}</p><div class="row"></div>`);icon($('#box canvas'),'b'+rank(),170,170);$('#box .row').append(btn('Hooray!',()=>$('#veil').hidden=true))}}
+ if(r0<4&&rank()===4)chief(()=>$('#veil').hidden=true);
+ },T.over?1700:last?1500:900)}
+$('#quit').onclick=()=>{snd.tap();home()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){drone(0,0);if(G&&G.on&&G.free)power(false)}else if(G&&G.on)update()});
+
+/* ---- hands on: wires, parts, switches ---- */
+let D=null;
+const near=(x,y,r)=>{let b=null,bd=r;if(G.P)G.P.forEach((p,s)=>{if(p)for(const t of[0,1]){const q=term(s,t),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={s,t}}}});return b};
+const slotAt=(x,y)=>L.sl.findIndex(p=>Math.abs(x-p[0])<118*L.z&&y>p[1]-125*L.z&&y<p[1]+82*L.z);
+function trayBox(i){const [x,y,w,h]=L.tr;if(G.free&&L.port){const r=i>4?1:0,c=w/5;return[x+(r?c/2:0)+(i%5)*c,y+r*h/2,c,h/2]}const n=Math.max(G.tray.length,G.free?9:4),c=Math.min(w/n,170);const x0=x+(w-c*G.tray.length)/2;return[x0+i*c,y,c,h]}
+cv.onpointerdown=e=>{if(mode!=='play'||!G||D||G.busy&&!(G.on&&G.T.tog&&!G.won))return;const x=e.clientX,y=e.clientY;D={id:e.pointerId,x,y,sx:x,sy:y};cv.setPointerCapture(e.pointerId);
+ for(let i=0;i<G.tray.length;i++){const b=trayBox(i);if(x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]+6){const k=G.tray[i];if(G.T.objs){D=null;return testObj(k.slice(2))}D.tray=i;D.k=k;return}}
+ const t=near(x,y,Math.max(34,36*L.z));if(t&&G.edit&&!G.T.lock){D.from=t;return}
+ const s=slotAt(x,y);if(s>=0&&G.P[s]){D.slot=s;return}D.none=1};
+cv.onpointermove=e=>{if(D&&e.pointerId===D.id){D.x=e.clientX;D.y=e.clientY;if(Math.hypot(D.x-D.sx,D.y-D.sy)>12)D.mv=1}};
+cv.onpointerup=cv.onpointercancel=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!G)return;const{x,y}=d;
+ if(d.from){const to=near(x,y,62*Math.max(.8,L.z));if(to&&d.mv&&to.s!==d.from.s){join(d.from,to)}else if(!d.mv||!to){const w=wireAt(d.from.s,d.from.t);if(w&&!d.mv){G.W=G.W.filter(q=>q!==w);snd.off();changed()}else if(!d.mv)say('Press a brass button and drag to another one to make a wire.')}return}
+ if(d.k){let s=d.mv?slotAt(x,y):-1;const ob=d.k.slice(0,2)==='o:';if(!d.mv){s=ob?G.P.findIndex(p=>p&&p.k==='gap'):G.P.findIndex(p=>p&&p.swap);if(s<0&&!ob)s=G.P.findIndex(p=>!p)}if(s>=0)put(d.k,s,d.tray);return}
+ if(d.slot!=null){const p=G.P[d.slot];if(!p)return;if(d.mv&&G.edit&&!G.T.lock){const s=slotAt(x,y);if(s===d.slot)return;if(!p.pre){const off=s<0;if(off||!G.P[s]){G.P[d.slot]=null;G.W=G.W.filter(w=>w.s!==d.slot&&w.S!==d.slot);if(off){if(!G.free)G.tray.push(p.k)}else{G.P[s]=p;if(p.k==='bat')p.flip=back(s)}snd.off();changed()}}return}
+  if(p.k==='sw'&&(G.edit||G.on)){p.on=!p.on;snd.press();changed();return}if(p.k==='bat'&&G.edit&&!G.T.lock&&!G.on){p.flip=1-(p.flip||0);snd.snap();changed();return}return}
+ // a tap on a wire takes it away
+ if(d.none&&!d.mv&&G.edit&&!G.T.lock){const w=G.W.find(w=>curve(w).some(q=>Math.hypot(q[0]-x,q[1]-y)<20));if(w){G.W=G.W.filter(q=>q!==w);snd.off();changed()}}};
+// batteries on the way back round are turned automatically, so the usual layout just works
+const back=s=>G.n===2?0:G.n===3?(s>0?1:0):G.n===4?(s>1?1:0):L.port?(s===2||s===3?1:0):(s>2?1:0);
+function put(k,s,i){if(k.slice(0,2)==='o:'){const p=G.P[s];if(!p||p.k!=='gap')return say('That needs to go in the gap.');const old=p.obj;p.obj=k.slice(2);if(!G.free){G.tray.splice(i,1);if(old)G.tray.push('o:'+old)}snd.snap();return changed()}
+ const q=G.P[s];if(q&&!q.swap)return;if(q&&q.swap&&k!=='bat')return;G.P[s]={k,flip:k==='bat'?(q?q.flip||0:back(s)):0};if(!G.free)G.tray.splice(i,1);snd.snap();changed()}
+function join(a,b){G.W=G.W.filter(w=>{for(const q of[a,b])if((w.s===q.s&&w.t===q.t)||(w.S===q.s&&w.T===q.t))return false;return true});const used=G.W.map(w=>w.c);G.W.push({s:a.s,t:a.t,S:b.s,T:b.t,c:COL.find(c=>!used.includes(c))||COL[0]});snd.snap();changed()}
+function changed(){if(G.on){G.judged=0;update();G.t=0}else G.marks=null}
+addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---- drawing ---- */
+function bez(a,ta,b,tb){const d=Math.hypot(a[0]-b[0],a[1]-b[1]),same=ta===tb,k=Math.min(130,Math.max(34,d*(same?.34:.4))),da=ta?1:-1,db=tb?1:-1;const A=[a[0]+da*k,a[1]+(Math.abs(a[1]-b[1])<6&&d>240*L.z?60:0)],B=[b[0]+db*k,b[1]+(Math.abs(a[1]-b[1])<6&&d>240*L.z?60:0)],o=[];for(let i=0;i<=22;i++){const t=i/22,u=1-t;o.push([u*u*u*a[0]+3*u*u*t*A[0]+3*u*t*t*B[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*A[1]+3*u*t*t*B[1]+t*t*t*b[1]])}return o}
+const curve=w=>bez(term(w.s,w.t),w.t,term(w.S,w.T),w.T);
+// the whole loop as one line, for the electricity to run along
+function route(path){const o=[];path.forEach(({s,o:out})=>{o.push(term(s,1-out),term(s,out));const w=wireAt(s,out);if(!w)return;let c=curve(w);if(!(w.s===s&&w.t===out))c=c.slice().reverse();c.slice(1,-1).forEach(q=>o.push(q))});o.push(o[0]);let len=0;const l=[0];for(let i=1;i<o.length;i++){len+=Math.hypot(o[i][0]-o[i-1][0],o[i][1]-o[i-1][1]);l.push(len)}return{o,l,len}}
+function wire(x,c,col){for(const[w,s]of[[11,'#0f2336'],[7,col],[2,'rgba(255,255,255,.55)']]){x.lineWidth=w*Math.max(.75,Math.min(1,L.z));x.strokeStyle=s;x.beginPath();c.forEach((q,i)=>i?x.lineTo(q[0],q[1]-(w===2?1.5:0)):x.moveTo(q[0],q[1]-(w===2?1.5:0)));x.stroke()}}
+function part(x,p,cx,cy,z,lit=0,spin=0){let k=p.k==='sw'?(p.on?'swc':'swo'):p.k;x.save();x.translate(cx,cy);if(k==='gap'){x.scale(z,z);x.fillStyle='#fff';x.strokeStyle='#1464ad';x.lineWidth=5;x.beginPath();const w=112,h=40,r=26;x.moveTo(-w+r,-h);x.arcTo(w,-h,w,h,r);x.arcTo(w,h,-w,h,r);x.arcTo(-w,h,-w,-h,r);x.arcTo(-w,-h,w,-h,r);x.closePath();x.fill();x.stroke();const m=MAP.bulb;for(const t of[-1,1]){const sx=m[5]+t*TX-19;x.drawImage(IM.p1,m[1]+sx,m[2]+m[6]-19,38,38,t*TX-19,-19,38,38)}if(p.obj){const o=MAP[p.obj],q=Math.min(190/o[3],105/o[4]);spr(x,p.obj,0,-4,o[3]*q*(OBJ[p.obj][1]&&o[3]>150?1.08:1),o[4]*q)}else{x.fillStyle='#8aa0b4';x.font='900 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('gap',0,1)}x.restore();return}
+ if(p.flip)x.scale(-1,1);const m=MAP[k];const dr=k=>{const m=MAP[k];x.drawImage(IM[m[0]],m[1],m[2],m[3],m[4],-m[5]*z,-m[6]*z,m[3]*z,m[4]*z)};
+ if(k==='bulb'&&lit>0){const r=(70+Math.min(3,lit)*42)*z,g=x.createRadialGradient(0,-70*z,8,0,-70*z,r);g.addColorStop(0,`rgba(255,225,80,${Math.min(.85,.3+lit*.25)})`);g.addColorStop(1,'rgba(255,215,60,0)');x.fillStyle=g;x.fillRect(-r,-70*z-r,2*r,2*r)}
+ dr(k);if(k==='bulb'&&lit>0){x.globalAlpha=Math.min(1,.28+lit*.62);dr('bulbon');x.globalAlpha=1}
+ if(k==='mot'&&spin){x.strokeStyle='rgba(229,56,59,.45)';x.lineWidth=13*z;x.beginPath();const a=time*(14+spin*9);x.ellipse(45*z,0,20*z,76*z,0,a,a+4.4);x.stroke()}
+ if(k==='buz'&&p.buzz){x.strokeStyle='#e5484d';x.lineWidth=4*z;for(let i=0;i<3;i++){const q=(time*1.8+i/3)%1;x.globalAlpha=1-q;x.beginPath();x.arc(0,-32*z,(66+q*50*Math.min(2,.6+p.buzz*.5))*z,-2.4,-.7);x.stroke()}x.globalAlpha=1}x.restore()}
+function meter(x,k,cx,cy,h,v){const m=MAP[k],w=h*m[3]/m[4];spr(x,k,cx,cy,w,h);const px=cx,py=cy+h*.185,a=-Math.PI*.86+Math.min(1,v)*Math.PI*.72,r=h*.2;x.strokeStyle='#14304a';x.lineWidth=1.5;for(let i=0;i<=6;i++){const q=-Math.PI*.86+i/6*Math.PI*.72;x.beginPath();x.moveTo(px+Math.cos(q)*r*.92,py+Math.sin(q)*r*.92);x.lineTo(px+Math.cos(q)*r*1.1,py+Math.sin(q)*r*1.1);x.stroke()}x.strokeStyle='#d6222a';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r);x.stroke()}
+let mv=0;
+function loop(ts){raf=requestAnimationFrame(loop);const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;time+=dt;if(G){G.t+=dt;G.zap=Math.max(0,(G.zap||0)-dt);G.fx.forEach(f=>f.t+=dt);if(G.on)tickTest()}if(mode==='play')draw();else if(!draw.home||draw.home!==innerWidth+'x'+innerHeight){draw();draw.home=innerWidth+'x'+innerHeight}}
+function draw(){const x=X,im=IM.room,s=Math.max(L.W/im.width,L.H/im.height);if(!im)return;x.drawImage(im,(L.W-im.width*s)/2,(L.H-im.height*s)*(L.port?1:.35),im.width*s,im.height*s);if(mode!=='play'||!G)return;draw.home=0;
+ const r=G.on?G.r:null,live=r&&(r.code==='ok'||r.code==='over'),k=live?r.kinds:{};
+ // monster in the chamber
+ const[px,py,pw,ph]=L.pod,pc=px+pw/2;spr(x,'pod',pc,py+ph/2,pw,ph);const fy=py+ph*.775,mm=m=>MAP['m'+G.i+'_'+m];const done=G.free?5:me().m[G.i];let f=G.mood?3:live?(k.buz?2:1):0,z=Math.min(ph*.66/MAP['m'+G.i+'_1'][4],pw*.72/MAP['m'+G.i+'_1'][3])*(G.i===2?.84:1);let sq=1+Math.sin(time*(live?6:1.7))*(live?.022:.016),rot=0,dy=0,dx=0;
+ if(live&&k.mot){rot=Math.sin(time*13)*.07;dx=Math.sin(time*9)*6}if(f===3){rot=Math.sin(time*7)*.08;dy=-Math.abs(Math.sin(time*7))*16;if(G.free)f=3}
+ if(live&&r.code==='over'){const q=MAP['o'+G.i],zz=Math.min(ph*.74/q[4],pw*.92/q[3]);x.save();x.translate((Math.random()-.5)*7*(G.zap>0?1:.3),(Math.random()-.5)*7*(G.zap>0?1:.3));stand(x,'o'+G.i,pc,fy,zz);x.restore();x.strokeStyle='#ffe23d';x.lineWidth=4;for(let i=0;i<5;i++){let a=i*1.26+Math.floor(time*12)*.7,X0=pc+Math.cos(a)*pw*.3,Y0=fy-ph*.3+Math.sin(a)*ph*.25;x.beginPath();x.moveTo(X0,Y0);for(let j=0;j<4;j++){X0+=Math.cos(a+(j%2?1:-1))*15;Y0+=Math.sin(a+(j%2?1:-1))*15;x.lineTo(X0,Y0)}x.stroke()}}
+ else stand(x,'m'+G.i+'_'+f,pc+dx,fy+dy,z,sq,rot);
+ if(!live&&f===0){x.fillStyle='#14304a';for(let i=0;i<3;i++){const q=(time*.35+i/3)%1;x.globalAlpha=Math.sin(q*3.14);x.font=`900 ${14+q*16}px sans-serif`;x.textAlign='center';x.fillText('z',pc+pw*.2+q*26,fy-ph*.5-q*34)}x.globalAlpha=1}
+ if(f===1&&live&&r.code!=='over'){x.globalAlpha=.13+Math.sin(time*5)*.05;x.fillStyle='#ffe23d';x.fillRect(px+pw*.07,py+ph*.15,pw*.86,ph*.63);x.globalAlpha=1}
+ // board
+ const[bx,by,bw,bh]=L.bd;x.fillStyle='rgba(247,252,255,.94)';x.strokeStyle='#2f86c9';x.lineWidth=4;x.beginPath();const rr=(X0,Y0,w,h,q)=>{x.moveTo(X0+q,Y0);x.arcTo(X0+w,Y0,X0+w,Y0+h,q);x.arcTo(X0+w,Y0+h,X0,Y0+h,q);x.arcTo(X0,Y0+h,X0,Y0,q);x.arcTo(X0,Y0,X0+w,Y0,q);x.closePath()};rr(bx,by,bw,bh,22);x.fill();x.stroke();x.fillStyle='rgba(47,134,201,.16)';for(let i=bx+22;i<bx+bw-8;i+=30)for(let j=by+20;j<by+bh-8;j+=30)x.fillRect(i,j,3,3);
+ const Z=L.z;L.sl.forEach((p,s)=>{if(G.P[s]&&!(D&&D.slot===s&&D.mv&&!G.P[s].pre&&G.edit))return;x.setLineDash([9,8]);x.lineWidth=3;x.strokeStyle='#6fa6d3';x.beginPath();rr(p[0]-112*Z,p[1]-66*Z,224*Z,132*Z,20*Z);x.stroke();x.setLineDash([])});
+ const lit=live?r.b:0;G.P.forEach((p,s)=>{if(!p)return;let q=L.sl[s],c=[q[0],q[1]];const drag=D&&D.slot===s&&D.mv&&!p.pre&&G.edit&&!G.T.lock;if(drag)return;const inl=live&&r.path.some(w=>w.s===s);p.buzz=inl&&p.k==='buz'?r.b:0;const blown=live&&r.code==='over'&&p.k==='bulb';part(x,p,c[0],c[1],Z,inl?(blown?(Math.random()<.5?3:.3):r.b):0,inl?r.b:0)});
+ x.lineCap='round';x.lineJoin='round';G.W.forEach(w=>wire(x,curve(w),w.c));
+ // the electricity: same speed all the way round, and only ever when the loop is complete
+ if(G.path&&(live||r&&r.code==='short')){const q=G.path,sp=live?60+Math.min(3,r.b)*75:260,gap=30;x.fillStyle=live?'#fff27a':'#ff5a2a';x.strokeStyle='#b36b00';x.lineWidth=1.5;let i=1;for(let d=(time*sp)%gap;d<q.len;d+=gap){while(i<q.l.length-1&&q.l[i]<d)i++;const a=(d-q.l[i-1])/Math.max(.01,q.l[i]-q.l[i-1]),X0=q.o[i-1][0]+(q.o[i][0]-q.o[i-1][0])*a,Y0=q.o[i-1][1]+(q.o[i][1]-q.o[i-1][1])*a;x.beginPath();x.arc(X0,Y0,5.2,0,7);x.fill();x.stroke()}}
+ // where can a wire go?
+ if(G.edit&&!G.T.lock&&!G.on)G.P.forEach((p,s)=>{if(p)for(const t of[0,1])if(!wireAt(s,t)){const q=term(s,t);x.globalAlpha=.45+Math.sin(time*5)*.3;x.strokeStyle='#1f8f4e';x.lineWidth=4;x.beginPath();x.arc(q[0],q[1],25*Z,0,7);x.stroke();x.globalAlpha=1}});
+ if(G.marks)G.marks.forEach((a,i)=>{const q=a.t==null?L.sl[a.s]:term(a.s,a.t);x.strokeStyle='#e01b24';x.lineWidth=6;x.globalAlpha=.6+Math.sin(time*8)*.4;x.beginPath();x.arc(q[0],q[1],(a.t==null?64:31)*Z,0,7);x.stroke();x.globalAlpha=1;if(!i){const Y=q[1]-(a.t==null?98:52)*Z;x.font='900 20px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='#fff';x.strokeText('Gap here!',q[0],Y);x.fillStyle='#e01b24';x.fillText('Gap here!',q[0],Y)}});
+ if(D&&D.from){const a=term(D.from.s,D.from.t),to=near(D.x,D.y,62*Math.max(.8,Z)),ok=to&&to.s!==D.from.s,e=ok?term(to.s,to.t):[D.x,D.y];wire(x,ok?bez(a,D.from.t,e,to.t):[a,e],COL.find(c=>!G.W.map(w=>w.c).includes(c))||COL[0]);if(ok){x.strokeStyle='#1f8f4e';x.lineWidth=6;x.beginPath();x.arc(e[0],e[1],30*Z,0,7);x.stroke()}}
+ // meters for the fair tests and the free lab
+ if(G.T.stages||G.T.min||G.free){const t=live?Math.min(1,.12+r.b*.27):0;mv+=(t-mv)*.08;const h=Math.min(150,bh*.42),sd=G.T.snd||(G.free&&k.buz&&!k.bulb);const at=G.n===4?[bx+bw/2,by+bh*.5]:G.n>4?[px+pw-30,py+ph*.62]:[bx+h*.38+6,by+h*.55];meter(x,sd?'smeter':'lmeter',at[0],at[1],h,mv+(live?Math.sin(time*20)*.006:0))}
+ // tray
+ if(G.tray.length){const[tx,ty,tw,th]=L.tr;x.fillStyle='rgba(20,48,74,.82)';x.beginPath();rr(tx,ty,tw,th,18);x.fill();G.tray.forEach((k,i)=>{if(D&&D.tray===i&&D.mv)return;const q=trayBox(i);trayArt(x,k,q[0]+q[2]/2,q[1]+q[3]/2,q[2]-10,q[3])})}
+ if(D&&D.mv&&D.k)trayArt(x,D.k,D.x,D.y-20,200*Z,170*Z,1);if(D&&D.mv&&D.slot!=null&&G.P[D.slot]&&!G.P[D.slot].pre&&G.edit&&!G.T.lock)part(x,G.P[D.slot],D.x,D.y,Z);
+ for(const f of G.fx)if(f.k==='pants'){const q=f.t*1.1;if(q<2.4){x.save();x.translate(pc+q*L.W*.42,fy-ph*.15-Math.sin(q*1.5)*L.H*.34+q*q*40);x.rotate(q*9);spr(x,'pants',0,0,pw*.34);x.restore()}}}
+function trayArt(x,k,cx,cy,w,h,nolab){const o=k.slice(0,2)==='o:'?k.slice(2):null,lab=o?OBJ[o][0]:NAMES[k];const ih=nolab?h:h-28;if(o){fit(x,o,cx,cy-(nolab?0:11),w,ih)}else if(k==='gap')part(x,{k:'gap'},cx,cy-12,Math.min(w/240,.9));else{const i=k==='sw'?'swo':k;fit(x,i,cx,cy-(nolab?0:11),w,ih)}if(!nolab){x.fillStyle='#fff';let fs=16;x.font=`800 ${fs}px sans-serif`;while(x.measureText(lab).width>w+6&&fs>10)x.font=`800 ${--fs}px sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(lab,cx,cy+h/2-8)}}
+const hub=new URLSearchParams(location.search).get('home');if(hub&&/^https?:/.test(hub)){$('#hub').hidden=false;$('#hub').onclick=()=>location.href=hub}
+/* keep the game on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(async c=>{const b=new URL('.',location.href).href;await c.add(location.origin+location.pathname);for(const f of['m0','m1','p0','p1','room'])if(!await c.match(b+f+'.webp'))await c.add(b+f+'.webp')}).catch(()=>{})}
+</script>
+</body>
+</html>
