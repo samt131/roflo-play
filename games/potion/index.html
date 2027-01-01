@@ -38,10 +38,10 @@ h1{margin:0;font-size:33px;font-weight:900;text-shadow:0 3px 8px #000}
 #ctrl button canvas{height:48px;width:64px;pointer-events:none}
 #ctrl button.on,#ctrl button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45);filter:brightness(1.2)}
 #pour{background:#3f9142!important;font-size:27px!important}#serve{background:var(--me)!important;color:#1b1230;font-size:24px!important;flex-direction:row!important;gap:6px}
-#ctrl button{transition:opacity .15s}#ctrl[data-off] button{opacity:0;pointer-events:none}
+#ctrl button{transition:opacity .15s}@media(orientation:portrait){#ctrl #drip,#ctrl #tip{flex-direction:row}#ctrl #drip canvas{width:40px;object-fit:contain}#ctrl #tip canvas{width:58px;object-fit:contain}}#ctrl[data-off] button{opacity:0;pointer-events:none}
 #shelf{position:absolute;display:grid;gap:8px}
 #shelf button{border-radius:16px;background:rgba(35,17,9,.86);border:3px solid #8a5a33;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;text-align:left;padding:3px 8px;line-height:1.15;overflow:hidden}
-#shelf button.sel{border-color:#ffe066;background:#5a3517}#shelf canvas{height:76px;width:66px;flex:none}
+#shelf button.sel{border-color:#ffe066;background:#5a3517}#shelf canvas{height:min(76px,90%);width:66px;object-fit:contain;flex:none}
 #top{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
 #why{position:absolute;background:#fff6df;color:#33200f;border-radius:24px;padding:14px 18px;font-size:19px;font-weight:700;line-height:1.35;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
 #why b{font-size:22px}@media(orientation:landscape){#why{font-size:17.5px;padding:12px 14px}}#why .big{align-self:stretch;padding:12px}
@@ -119,7 +119,7 @@ function stand(x,k,px,py,z,sq=1,flip=1){const m=MAP[k];x.save();x.translate(px,p
 /* ---- layout ---- */
 const cv=$('#cv'),X=cv.getContext('2d');let L={};
 function layout(){const W=innerWidth,H=innerHeight,d=Math.min(1.5,devicePixelRatio||1),port=H>W*1.05;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';X.setTransform(d,0,0,d,0,0);
- if(port){const s=W/600,b=s*1.25;L={W,H,port,bg:b,bx:W/2-600*b,by:0,counter:465*b,cx:W*.25,fy:465*b+26*s,cz:Math.min(.92*s,(465*b-290*s)/300),botX:W*.72,botY:465*b+52*s,bs:.62*s,bh:Math.min(235*s,H*.24)};const y=465*b+92*s,sh=Math.min(88*s,H*.09);
+ if(port){const s=W/600,sh=Math.max(54,Math.min(88,H*.076)),ph=Math.max(120,H*.155),top=Math.min(581*s,H-76*s-2*sh-34-ph),b=Math.max(W/1200,top/465);L={W,H,port,bg:b,bx:W/2-600*b,by:0,counter:465*b,cx:W*.25,fy:465*b+26*s,cz:Math.min(.92*s,(465*b-290*s)/300),botX:W*.72,botY:465*b+52*s,bs:.62*s,bh:Math.min(235*s,465*b-250*s)};const y=465*b+78*s;
    place('#bub',10,66,W*.57,null);place('#shelf',10,y,W-20,sh*2+8);$('#shelf').style.gridTemplateColumns='1fr 1fr';const c=y+sh*2+20,h=H-c-14;
    place('#pour',10,c,W*.4,h);place('#drip',W*.4+20,c,W*.3-20,h/2-5);place('#tip',W*.7+10,c,W*.3-20,h/2-5);place('#serve',W*.4+20,c+h/2+5,W*.6-30,h/2-5);place('#why',10,y,W-20,null)}
  else{const b=Math.max(W/1200,H/675),s=Math.min(W/1024,H/600);L={W,H,port,bg:b,bx:(W-1200*b)/2,by:(H-675*b)/2,bs:.66*s,bh:196*s,cx:W*.18,botX:W*.625};L.counter=465*b+L.by;L.fy=L.counter+26*s;L.cz=Math.min(1.2*s,(L.fy-62)/305);L.botY=L.counter+52*s;const c=W*.765,w=W*.235-12,y=70*s,h=L.counter+62*s-y;
