@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b0f0a">
+<title>Potion Shop</title>
+<style>
+/* ROFLO Potion Shop: pour the right fraction or ruin a customer. Self-contained, no server. */
+:root{--me:#c06bff;--font:"Segoe UI Rounded","SF Pro Rounded",ui-rounded,Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;font-family:var(--font);overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+[hidden]{display:none!important}
+#cv{position:absolute;inset:0;touch-action:none}
+.screen{position:absolute;inset:0;padding:12px;pointer-events:none}.screen>*{pointer-events:auto}
+.round{width:48px;height:48px;border-radius:50%;background:rgba(20,10,6,.72);font-size:21px;padding:0;flex:none}
+h1{margin:0;font-size:33px;font-weight:900;text-shadow:0 3px 8px #000}
+.big{border-radius:20px;padding:14px 28px;font-size:21px;font-weight:800;background:var(--me);color:#1b1230;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.big.soft{background:#5a3a24;color:#fff}
+.pill{border-radius:24px;height:48px;padding:0 18px;background:rgba(20,10,6,.72);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill b{color:var(--me)}.gold{color:#ffd95e;font-weight:900}
+.bar{display:flex;align-items:center;gap:10px}.bar h1{flex:1}
+#who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:rgba(15,7,4,.6)}
+.names{display:flex;gap:22px}
+.names button{width:220px;height:190px;border-radius:28px;font-size:30px;font-weight:800;color:#1b1230;box-shadow:0 7px 0 rgba(0,0,0,.28)}
+.names i{display:block;font-style:normal;font-size:64px;line-height:1.1}
+#menu{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#menu .big small{display:block;font-size:14px;font-weight:700;opacity:.8}
+#bub{position:absolute;background:#fff6df;color:#33200f;border-radius:22px;padding:10px 14px;font-size:18px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:opacity .2s}
+#bub:after{content:"";position:absolute;left:-16px;top:58px;border:10px solid transparent;border-right-color:#fff6df}
+#bub .o{font-size:23px;font-weight:900;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;font-weight:900;margin:0 3px;font-size:.84em}.fr i{font-style:normal;padding:1px 4px}.fr i+i{border-top:3px solid currentColor}
+.o .fr{font-size:1.25em}
+#ctrl button{position:absolute;border-radius:22px;font-weight:900;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.45);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:#6b4327;padding:2px}
+#ctrl button canvas{height:48px;width:64px;pointer-events:none}
+#ctrl button.on,#ctrl button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45);filter:brightness(1.2)}
+#pour{background:#3f9142!important;font-size:27px!important}#serve{background:var(--me)!important;color:#1b1230;font-size:24px!important;flex-direction:row!important;gap:6px}
+#ctrl button{transition:opacity .15s}#ctrl[data-off] button{opacity:0;pointer-events:none}
+#shelf{position:absolute;display:grid;gap:8px}
+#shelf button{border-radius:16px;background:rgba(35,17,9,.86);border:3px solid #8a5a33;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;text-align:left;padding:3px 8px;line-height:1.15;overflow:hidden}
+#shelf button.sel{border-color:#ffe066;background:#5a3517}#shelf canvas{height:76px;width:66px;flex:none}
+#top{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#why{position:absolute;background:#fff6df;color:#33200f;border-radius:24px;padding:14px 18px;font-size:19px;font-weight:700;line-height:1.35;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+#why b{font-size:22px}@media(orientation:landscape){#why{font-size:17.5px;padding:12px 14px}}#why .big{align-self:stretch;padding:12px}
+#toast{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:40px;font-weight:900;text-shadow:0 3px 0 #000,0 0 16px #000;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 12px}#toast.on{opacity:1}
+.veil{position:absolute;inset:0;background:rgba(12,5,2,.72);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
+.box{background:#4a2c18;border:4px solid #9a683c;border-radius:30px;padding:18px 24px;width:640px;max-width:100%;max-height:100%;text-align:center;display:flex;flex-direction:column;gap:13px;align-items:center}
+.box h2{margin:0;font-size:29px}.box p{margin:0;font-size:19px;color:#f6e3c9;line-height:1.4}
+.box.wide{width:980px;height:100%}
+.huge{font-size:54px;font-weight:900;color:#ffd95e;line-height:1}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.list{flex:1;min-height:0;overflow-y:auto;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;touch-action:pan-y;align-content:start}
+.list button{background:#2e190c;border-radius:18px;padding:8px 6px;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;line-height:1.15}
+.list button canvas{width:110px;height:92px}.list .have{background:#35522f}.list .poor{opacity:.55}
+.hd{display:flex;width:100%;align-items:center;gap:10px}.hd h2{flex:1;text-align:left}
+@media (max-width:640px){.names button{width:min(220px,42vw)}h1{font-size:25px}.pill{padding:0 12px;font-size:16px}.hd h2{font-size:23px}#bub:after{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<section id="who" class="screen" hidden><h1>Who’s playing?</h1><div class="names">
+ <button data-w="florence" style="background:#c06bff"><i>F</i>Florence</button><button data-w="rose" style="background:#ff8a3d"><i>R</i>Rose</button></div></section>
+<section id="home" class="screen" hidden>
+ <div class="bar"><button class="round" id="hub" aria-label="Home" hidden>🏠</button><h1>Potion Shop</h1><div class="pill gold purse"></div><button class="pill" id="swapWho"></button><button class="round mute" aria-label="Sound"></button></div>
+ <div id="menu"></div></section>
+<section id="play" class="screen" hidden>
+ <div id="top"><button class="round" id="quit" aria-label="Leave the shop">✕</button><button class="round mute" aria-label="Sound"></button><div class="pill" id="prog"></div><div class="pill gold purse" style="margin-left:auto"></div></div>
+ <div id="bub" hidden></div>
+ <div id="ctrl"><button id="pour">Pour<span style="font-size:14px;font-weight:700">hold me</span></button><button id="drip">Drip</button><button id="tip">Tip out</button><button id="serve">Serve</button></div>
+ <div id="shelf"></div><div id="why" hidden></div></section>
+<div id="toast"></div>
+<div id="veil" class="veil" hidden><div class="box" id="box"></div></div>
+<script>
+const MAP={"c1_3":["p0",0,0,258,301,128,299],"c1_1":["p0",260,0,261,298,147,298],"c1_2":["p0",523,0,247,298,126,297],"c1_0":["p0",772,0,192,297,112,296],"c2_1":["p0",0,303,186,287,102,285],"c0_0":["p0",188,303,222,280,116,278],"c0_1":["p0",412,303,238,280,118,279],"c0_2":["p0",652,303,252,280,121,279],"c0_3":["p0",0,592,271,259,132,278],"c2_0":["p0",273,592,161,235,80,234],"c2_2":["p0",436,592,211,235,93,234],"c2_3":["p0",649,592,174,176,96,175],"c5_3":["p1",0,0,303,304,134,303],"c5_1":["p1",305,0,265,303,133,302],"c5_2":["p1",572,0,259,301,121,299],"c5_0":["p1",833,0,258,300,131,298],"c3_1":["p1",0,306,221,287,116,286],"c3_2":["p1",223,306,207,284,101,283],"c3_0":["p1",432,306,219,283,107,281],"c3_3":["p1",653,306,280,278,79,286],"c4_1":["p1",0,595,248,272,119,271],"c4_2":["p1",250,595,223,272,106,271],"c4_0":["p1",475,595,203,269,107,268],"c4_3":["p1",680,595,322,228,160,231],"c8_0":["p2",0,0,271,312,135,312],"c8_2":["p2",273,0,289,310,144,311],"c8_1":["p2",564,0,310,309,159,312],"c6_3":["p2",0,314,302,295,150,294],"c6_2":["p2",304,314,249,288,122,293],"c6_0":["p2",555,314,254,287,134,291],"c6_1":["p2",811,314,224,285,112,290],"c7_1":["p2",0,611,267,284,158,283],"c7_0":["p2",269,611,193,283,69,281],"c7_2":["p2",464,611,271,281,118,280],"c8_3":["p2",737,611,319,277,159,278],"c7_3":["p2",0,897,317,238,157,236],"g0":["p3",0,0,249,265,125,264],"g2":["p3",251,0,262,265,132,264],"g3":["p3",515,0,236,265,111,264],"g5":["p3",753,0,213,265,104,264],"g6":["p3",0,267,215,265,104,264],"g7":["p3",217,267,290,265,150,264],"g4":["p3",509,267,330,258,162,257],"g1":["p3",0,534,330,243,181,242],"b3":["p4",0,0,266,435,1420,4],"b2":["p4",268,0,278,426,971,8],"b1":["p4",548,0,283,376,523,61],"b0":["p4",0,437,278,372,82,62],"d4":["p4",280,437,204,249],"d3":["p4",486,437,209,237],"d5":["p4",697,437,242,228],"d0":["p4",0,811,238,224],"d7":["p4",240,811,185,222],"d1":["p4",427,811,199,218],"d2":["p4",628,811,252,207],"d6":["p4",0,1037,244,180],"j0":["p4",246,1037,154,176],"j1":["p4",402,1037,154,176],"j2":["p4",558,1037,154,176],"j3":["p4",714,1037,154,176],"j4":["p4",870,1037,154,176],"j5":["p4",0,1219,154,176],"j6":["p4",156,1219,154,176],"j7":["p4",312,1219,154,176],"j8":["p4",468,1219,154,176],"j9":["p4",624,1219,154,176],"j10":["p4",780,1219,154,176],"j11":["p4",0,1397,154,176],"drop":["p4",156,1397,43,120],"bell":["p4",201,1397,120,105],"coins":["p4",323,1397,120,82],"plug":["p4",445,1397,120,78]};
+/* ---- the cast ---- */
+const WHO=[
+ {n:'the troll',ask:'My warts are out of control!',good:'Oh, I’m GORGEOUS!',half:'Why is it all on my NOSE?',bad:'My bottom! I’m floating away!',b:['The One-Wart Wonder','Balloon-Bottom Troll']},
+ {n:'the pirate',ask:'Me hair’s fallen out. All of it!',good:'Arrr! Look at me curls!',half:'That’s coming out of me EARS!',bad:'Mmmf! Mmmf mmf!',b:['Ear-Hair Pirate','Captain Hairball']},
+ {n:'the knight',ask:'I’m too weedy to fight anyone.',good:'Bring me a dragon!',half:'Um. What about the other arm?',bad:'Hello? It’s dark in here.',b:['Sir Big-Arm','Knight in a Helmet']},
+ {n:'the vampire',ask:'My fang is wobbly. I can’t bite my toast.',good:'Magnificent! Fetch the toast!',half:'I vant to bite your… carrots?',bad:'Come back, teeth!',b:['Count Bunny','The Runaway Teeth']},
+ {n:'the mummy',ask:'I haven’t had a wash for 3,000 years.',good:'I smell of FLOWERS!',half:'You missed a bit. A big bit.',bad:'I’ve come undone!',b:['Half-Washed Mummy','A Heap of Mummy']},
+ {n:'the witch',ask:'I’b got a dreadful code in by dose.',good:'I can breathe! Lovely!',half:'TOOT! Oh no. TOOT!',bad:'Ah… ah… ATCHOOOO!',b:['The Trumpet Witch','The Great Sneeze']},
+ {n:'the yeti',ask:'It’s far too hot in this fur coat.',good:'Now THAT is cool.',half:'Brr! And phew! Both at once!',bad:'H-h-help…',b:['Half-Melted Yeti','Yeti Ice Cube']},
+ {n:'the skeleton',ask:'Bits of me keep dropping off.',good:'Look at me dance!',half:'I don’t think that’s my hand.',bad:'Has anyone seen my legs?',b:['Foot-for-a-Hand Bones','A Pile of Bones']},
+ {n:'the king',ask:'I have been cross since 1482.',good:'HA HA HA! Marvellous!',half:'I am smiling. I am still cross.',bad:'I want my MUMMY!',b:['The Scary Smile','King Baby']}];
+const GEN=[['BUK BUK BUKAAAW!','Furious Chicken'],['Blub.','Gloopy Puddle'],['Ribbit. How dare you.','The Posh Toad'],['Nobody hug me!','Worried Cactus'],['W-w-w-wobble!','Wobbly Jelly'],['I shall never fish again.','Startled Gnome'],['This STINKS!','The Walking Nose'],['I’m going to boil over!','Surprised Teapot']];
+const ING=[['slug juice','#8fd61c'],['bat spit','#8b2fc0'],['swamp water','#6b5a26'],['dragon sneeze','#ff7a1a'],['troll sweat','#d8cf4a'],['squid ink','#2b2836'],['unicorn dribble','#f45fc0'],['ghost tears','#8fd3ee'],['eyeball soup','#cf1f24'],['pickled toenails','#16a796'],['mermaid bathwater','#1f62d8'],['liquid gold','#f2b705']];
+const DECO=[{k:'d1',n:'Sleepy spider',p:60},{k:'d4',n:'Skeleton clock',p:110},{k:'d2',n:'Two-headed fish',p:150},{k:'d3',n:'Hungry plant',p:200},{k:'d0',n:'Bubbling cauldron',p:260},{k:'d5',n:'Bone chandelier',p:330},{k:'d6',n:'Bat cat',p:420},{k:'d7',n:'Crystal ball',p:520}];
+const BOT=[{n:'Plain bottle',p:0,top:212,z:408},{n:'Gold bottle',p:100,top:212,z:382},{n:'Dragon bottle',p:300,top:212,z:408},{n:'Skull bottle',p:450,top:234,z:410}];
+const LV=['Halves and quarters','Thirds, fifths and tenths','Fewer lines to help','Matching fractions','Two ingredients','Decimals and millilitres'];
+const PEOPLE={florence:{n:'Florence',c:'#c06bff'},rose:{n:'Rose',c:'#ff8a3d'}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='roflo_potion_v1',R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const fresh=()=>({coins:0,lv:1,pts:0,miss:0,day:1,own:[],ing:[0,1,2,3],bot:0,book:[],rush:0});
+let S={who:null,mute:false,florence:fresh(),rose:fresh()};
+try{const o=localStorage.getItem(KEY);if(o){const j=JSON.parse(o);S.who=j.who;S.mute=!!j.mute;for(const k in PEOPLE)Object.assign(S[k],j[k])}else for(const k of['roflo_snake_v1','roflo_jigsaw_v1','roflo_knight_v1','roflo_slide_v1','roflo_memory_v1'])S.who=S.who||(JSON.parse(localStorage.getItem(k)||'{}')).who||null}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},me=()=>S[S.who];
+const fr=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+
+/* ---- sound ---- */
+let ac,pourN;
+function ctx(){ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f0,f1,d,type='sine',v=.14,wait=0,wob=0){if(S.mute)return;try{ctx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);if(wob){const l=ac.createOscillator(),q=ac.createGain();l.frequency.value=wob;q.gain.value=f0*.25;l.connect(q);q.connect(o.frequency);l.start(t);l.stop(t+d)}o.start(t);o.stop(t+d)}catch(e){}}
+function pourSound(on,lvl){try{if(on&&!S.mute){ctx();if(!pourN){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=3;g.gain.value=0;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();pourN={f,g}}pourN.f.frequency.value=420+lvl*900;pourN.g.gain.value=.22}else if(pourN)pourN.g.gain.value=0}catch(e){}}
+const snd={tap(){tone(520,620,.07)},drip(){tone(700,1100,.08,'sine',.12)},bell(){tone(2100,2050,.9,'sine',.12);tone(3150,3100,.6,'sine',.05)},glug(){for(let i=0;i<4;i++)tone(240+i*25,130,.15,'sine',.16,i*.2)},poof(){tone(500,60,.35,'sawtooth',.08);tone(90,50,.3,'sine',.2)},good(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.2,'triangle',.12,i*.09))},coin(){tone(1320,1320,.07,'square',.04);tone(1760,1760,.2,'square',.04,.07)},half(){tone(330,300,.2,'triangle',.14);tone(300,250,.3,'triangle',.14,.2)},door(){tone(180,240,.25,'sawtooth',.03,0,9);tone(1500,1480,.35,'sine',.05,.2)},empty(){tone(300,90,.4,'sine',.1,0,14)},level(){[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.25,'triangle',.12,i*.11))},
+ c:[()=>tone(300,900,1,'sine',.12,0,7),()=>tone(140,90,.5,'sawtooth',.08,0,12),()=>tone(900,200,.5,'sine',.12),()=>{for(let i=0;i<5;i++)tone(1400,900,.05,'square',.05,i*.1)},()=>tone(600,80,.8,'triangle',.14),()=>{tone(200,500,.35,'sawtooth',.06);tone(900,120,.3,'sawtooth',.12,.4)},()=>{for(let i=0;i<6;i++)tone(2000+R(900),1500,.05,'sine',.08,i*.06)},()=>{for(let i=0;i<7;i++)tone(700+R(500),500,.04,'square',.05,i*.07)},()=>tone(500,420,.8,'sawtooth',.07,0,6)],
+ g:[()=>{[0,.14,.28].forEach((w,i)=>tone(520,i>1?900:600,i>1?.4:.09,'sawtooth',.08,w))},()=>tone(200,70,.5,'sine',.18,0,8),()=>{tone(120,90,.25,'sawtooth',.12,0,30);tone(150,110,.25,'sawtooth',.12,.3,30)},()=>tone(800,300,.3,'triangle',.12),()=>tone(250,350,.9,'sine',.16,0,9),()=>tone(400,250,.35,'triangle',.14),()=>{tone(260,500,.35,'sawtooth',.05);tone(700,90,.3,'sawtooth',.11,.4)},()=>tone(900,2200,1,'sine',.07,0,11)],toot(){tone(392,392,.14,'sawtooth',.08);tone(523,520,.4,'sawtooth',.08,.16)}};
+function muteUI(){$$('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}$$('.mute').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();pourSound(false);snd.tap()});
+
+/* ---- pictures ---- */
+const IM={};let left=6;for(const n of['p0','p1','p2','p3','p4','shop']){const i=new Image();i.onload=()=>{if(!--left)start()};i.src=n+'.webp';IM[n]=i}
+function spr(x,k,cx,cy,w,h){const m=MAP[k];if(!w)w=h*m[3]/m[4];if(!h)h=w*m[4]/m[3];x.drawImage(IM[m[0]],m[1],m[2],m[3],m[4],cx-w/2,cy-h/2,w,h)}
+function icon(c,k,w,h,dark){c.width=w*2;c.height=h*2;const x=c.getContext('2d'),m=MAP[k],z=Math.min(w*2/m[3],h*2/m[4])*.96;spr(x,k,w,h,m[3]*z,m[4]*z);if(dark){x.globalCompositeOperation='source-in';x.fillStyle='#140a05';x.fillRect(0,0,w*2,h*2)}return c}
+// someone standing with their feet at x,y; z = size
+function stand(x,k,px,py,z,sq=1,flip=1){const m=MAP[k];x.save();x.translate(px,py);x.scale(z*flip/Math.sqrt(sq),z*sq);x.drawImage(IM[m[0]],m[1],m[2],m[3],m[4],-m[5],-m[6],m[3],m[4]);x.restore()}
+
+/* ---- layout ---- */
+const cv=$('#cv'),X=cv.getContext('2d');let L={};
+function layout(){const W=innerWidth,H=innerHeight,d=Math.min(1.5,devicePixelRatio||1),port=H>W*1.05;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';X.setTransform(d,0,0,d,0,0);
+ if(port){const s=W/600,b=s*1.25;L={W,H,port,bg:b,bx:W/2-600*b,by:0,counter:465*b,cx:W*.25,fy:465*b+26*s,cz:Math.min(.92*s,(465*b-290*s)/300),botX:W*.72,botY:465*b+52*s,bs:.62*s,bh:Math.min(235*s,H*.24)};const y=465*b+92*s,sh=Math.min(88*s,H*.09);
+   place('#bub',10,66,W*.57,null);place('#shelf',10,y,W-20,sh*2+8);$('#shelf').style.gridTemplateColumns='1fr 1fr';const c=y+sh*2+20,h=H-c-14;
+   place('#pour',10,c,W*.4,h);place('#drip',W*.4+20,c,W*.3-20,h/2-5);place('#tip',W*.7+10,c,W*.3-20,h/2-5);place('#serve',W*.4+20,c+h/2+5,W*.6-30,h/2-5);place('#why',10,y,W-20,null)}
+ else{const b=Math.max(W/1200,H/675),s=Math.min(W/1024,H/600);L={W,H,port,bg:b,bx:(W-1200*b)/2,by:(H-675*b)/2,bs:.66*s,bh:196*s,cx:W*.18,botX:W*.625};L.counter=465*b+L.by;L.fy=L.counter+26*s;L.cz=Math.min(1.2*s,(L.fy-62)/305);L.botY=L.counter+52*s;const c=W*.765,w=W*.235-12,y=70*s,h=L.counter+62*s-y;
+   place('#bub',W*.335,84*s,W*.19,null);place('#pour',c,y,w,h*.34);place('#drip',c,y+h*.36,w/2-5,h*.27);place('#tip',c+w/2+5,y+h*.36,w/2-5,h*.27);place('#serve',c,y+h*.65,w,h*.33);const sy=L.counter+72*s;place('#shelf',12,sy,W-24,H-sy-10);$('#shelf').style.gridTemplateColumns='repeat(4,1fr)';place('#why',c+2,y,w,null)}
+ L.s=Math.min(1,L.bs/.64)}
+function place(q,x,y,w,h){const e=$(q).style;e.left=x+'px';e.top=y+'px';e.width=w+'px';e.height=h==null?'':h+'px'}
+addEventListener('resize',()=>{layout();draw()});
+
+/* ---- screens ---- */
+let mode='home',G=null,raf=0,last=0,time=0,toastT;
+function show(id){mode=id;['who','home','play'].forEach(x=>$('#'+x).hidden=x!==id);$('#veil').hidden=true}
+function start(){layout();muteUI();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(!PEOPLE[S.who])return show('who');document.documentElement.style.setProperty('--me',PEOPLE[S.who].c);home()}
+$$('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;save();start()});$('#swapWho').onclick=()=>show('who');
+function purse(){$$('.purse').forEach(e=>e.textContent=me().coins+' gold')}
+function home(){pourStop();G=null;const m=me();purse();$('#swapWho').innerHTML=`<b>${PEOPLE[S.who].n}</b>`;
+ $('#menu').innerHTML=`<button class="big" id="open">Open the shop<small>Day ${m.day} · ${LV[m.lv-1]}</small></button>${m.day>2?`<button class="big soft" id="rush">Rush Hour<small>${m.rush?'Best: '+m.rush+' perfect':'Two minutes!'}</small></button>`:''}<button class="big soft" id="buy">Spend gold<small>Shop and bottles</small></button><button class="big soft" id="bk">Customers I’ve Ruined<small>${m.book.length} of 26 found</small></button>`;
+ $('#open').onclick=()=>begin(false);if($('#rush'))$('#rush').onclick=()=>begin(true);$('#buy').onclick=buy;$('#bk').onclick=book;show('home')}
+function toast(t,ms=1600){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(()=>e.className='',ms)}
+function veil(h,wide){$('#box').className='box'+(wide?' wide':'');$('#box').innerHTML=h;$('#veil').hidden=false}
+
+/* ---- spending ---- */
+function buy(){const m=me();veil(`<div class="hd"><h2>Spend your gold</h2><div class="pill gold">${m.coins} gold</div><button class="round" id="x" aria-label="Close">✕</button></div><div class="list"></div>`,true);$('#x').onclick=home;const l=$('.list');
+ const add=(k,n,p,have,act,label)=>{const b=document.createElement('button');b.append(icon(document.createElement('canvas'),k,110,92));const t=document.createElement('span');t.innerHTML=`${n}<br><span class="gold">${have?label||'Yours':p+' gold'}</span>`;b.append(t);b.className=have?'have':p>m.coins?'poor':'';b.onclick=()=>{if(have){if(act)act();return}if(p>m.coins){snd.empty();toast((p-m.coins)+' more gold needed');return}m.coins-=p;snd.coin();act(true);save();const s=l.scrollTop;buy();$('.list').scrollTop=s};l.append(b)};
+ DECO.forEach((d,i)=>add(d.k,d.n,d.p,m.own.includes(i),x=>{if(x)m.own.push(i);else snd.tap()}));
+ BOT.forEach((d,i)=>{if(i)add('b'+i,d.n,d.p,m.own.includes('b'+i),x=>{if(x)m.own.push('b'+i);m.bot=m.bot===i&&!x?0:i;save();if(!x){snd.tap();const s=l.scrollTop;buy();$('.list').scrollTop=s}},m.bot===i?'Using it':'Tap to use')});
+ ING.forEach((d,i)=>{if(i>3)add('j'+i,d[0][0].toUpperCase()+d[0].slice(1),45+(i-4)*10,m.ing.includes(i),x=>{if(x)m.ing.push(i);else snd.tap()})})}
+const PAGES=[];WHO.forEach((w,i)=>{PAGES.push(['c'+i+'_2',w.b[0],w.half],['c'+i+'_3',w.b[1],w.bad])});GEN.forEach((g,i)=>PAGES.push(['g'+i,g[1],g[0]]));
+function book(){const m=me();veil(`<div class="hd"><h2>Customers I’ve Ruined</h2><div class="pill">${m.book.length} of 26</div><button class="round" id="x" aria-label="Close">✕</button></div><div class="list"></div>`,true);$('#x').onclick=home;const l=$('.list');PAGES.forEach(p=>{const got=m.book.includes(p[0]),b=document.createElement('button');b.append(icon(document.createElement('canvas'),p[0],110,92,!got));b.append(got?p[1]:'???');b.onclick=()=>{if(!got){snd.empty();return}noise(p[0]);const s=l.scrollTop;veil(`<canvas></canvas><h2>${p[1]}</h2><p>“${p[2]}”</p><button class="big" id="bk2">Back to the book</button>`);const c=icon($('#box canvas'),p[0],300,250);c.style.width='300px';c.style.height='250px';$('#bk2').onclick=()=>{book();$('.list').scrollTop=s}};l.append(b)})}
+function noise(k){if(k==='c5_2')snd.toot();else if(k[0]==='g')snd.g[+k[1]]();else if(k.endsWith('_3'))snd.c[+k[1]]();else snd.half()}
+
+/* ---- orders ----  parts:[{i:ingredient,n,d}]  ticks: lines on the bottle  lab: what the lines say */
+function ask(l){const Q=(n,d,t,x={})=>Object.assign({lv:l,parts:[{n,d}],ticks:t},x);
+ if(l===1)return pick([Q(1,2,2),Q(1,2,4),Q(1,4,4),Q(3,4,4),Q(3,4,4),Q(2,4,4)]);
+ if(l===2){const d=pick([3,3,5,5,8,10]);return Q(1+R(d-1),d,d)}
+ if(l===3){const q=pick([[1,2],[1,4],[3,4],[1,3],[2,3],[1,5],[4,5]]);return Q(q[0],q[1],q[1]===2?0:2,{loose:1})}
+ if(l===4)return Q(...pick([[1,2,8],[1,2,6],[1,2,10],[1,4,8],[3,4,8],[1,3,6],[2,3,6],[1,5,10],[2,5,10],[3,5,10],[4,5,10],[4,8,4],[2,8,4],[6,8,4],[2,6,3],[4,6,3],[5,10,2],[2,10,5],[6,10,5]]));
+ if(l===5){const q=pick([[1,4,2,4,4],[1,4,1,4,4],[1,2,1,4,4],[1,5,3,5,5],[2,5,2,5,5],[1,3,1,3,3],[3,8,2,8,8],[1,8,5,8,8],[3,10,4,10,10],[1,2,1,6,6],[1,4,3,8,8],[1,2,3,10,10],[1,5,3,10,10]]);return{lv:5,parts:[{n:q[0],d:q[1]},{n:q[2],d:q[3]}],ticks:q[4]}}
+ if(R(2)){const q=pick([[.5,2],[.5,10],[.25,4],[.75,4],[.1,10],[.2,10],[.3,10],[.4,10],[.6,10],[.7,10],[.8,10],[.9,10]]);return Q(Math.round(q[0]*100),100,q[1],{dec:String(q[0])})}
+ const q=pick([[500,2],[500,10],[250,4],[750,4],[100,10],[200,10],[300,10],[400,10],[600,10],[700,10],[800,10],[900,10]]);return Q(q[0],1000,q[1],{ml:q[0]})}
+function order(){const m=me();let q,tries=0;if(!G.rush&&G.again.length&&G.n>=G.again[0].at){q=JSON.parse(JSON.stringify(G.again.shift().q));q.lab=1}else{let l=m.lv;if(l>1&&Math.random()<.3)l=1+R(l-1);do q=ask(l);while(JSON.stringify(q.parts)===G.lastQ&&++tries<9);G.lastQ=JSON.stringify(q.parts);if(G.n<2&&m.day===1)q.lab=1}
+ const two=q.parts.length,ids=m.ing.slice().sort(()=>Math.random()-.5),shelf=[];for(const i of ids){if(shelf.length>3)break;if((i===4&&shelf.includes(11))||(i===11&&shelf.includes(4)))continue;shelf.push(i)}q.parts.forEach((p,i)=>p.i=shelf[i]);q.shelf=shelf.sort(()=>Math.random()-.5);return q}
+const amt=(q,p)=>q.dec?`<b style="font-size:1.3em">${q.dec}</b>`:q.ml?`<b style="font-size:1.2em">${q.ml}ml</b>`:fr(p.n,p.d);
+function orderHTML(q){return q.parts.map((p,i)=>`${i?'<div style="font-size:16px">and then</div>':''}<div class="o">${amt(q,p)}<span style="font-size:${q.ml?17:18}px">${q.ml?' of ':' of a bottle of '}</span><br>${ING[p.i][0]}</div>`).join('')}
+
+/* ---- a day in the shop ---- */
+function begin(rush){const m=me();G={rush,n:0,take:0,perfect:0,miss:{},again:[],ups:0,left:120,layers:[],sel:null,st:'wait',t:0,fx:[],bag:[],gbag:[],spill:0,gut:0};show('play');next()}
+function next(){const m=me();$('#why').hidden=true;if(!G.rush&&G.n>=8)return endDay();if(!G.bag.length)G.bag=WHO.map((_,i)=>i).sort(()=>Math.random()-.5);if(G.bag[0]===G.c&&G.bag.length>1)G.bag.push(G.bag.shift());G.c=G.bag.shift();G.look=0;G.gen=null;G.q=order();G.layers=[];G.sel=null;G.st='enter';G.t=0;G.show=null;G.bottle=1;G.fly=0;G.used=0;G.tipped=0;$('#bub').hidden=true;shelf();off(true);prog();snd.door()}
+function prog(){$('#prog').textContent=G.rush?`${Math.ceil(G.left)}s · ${G.perfect} perfect`:`Customer ${Math.min(8,G.n+1)} of 8`}
+function off(v){if(v)$('#ctrl').dataset.off=1;else delete $('#ctrl').dataset.off}
+function shelf(){const e=$('#shelf');e.innerHTML='';G.q.shelf.forEach(i=>{const b=document.createElement('button');b.append(icon(document.createElement('canvas'),'j'+i,66,76),ING[i][0]);b.dataset.i=i;b.onclick=()=>{if(G.st!=='pour')return;G.sel=i;G.jar=0;snd.tap();$$('#shelf button').forEach(q=>q.className=+q.dataset.i===i?'sel':'')};e.append(b)})}
+const total=()=>G.layers.reduce((a,l)=>a+l.a,0);
+function addLiquid(a){if(G.sel==null){toast('Pick a jar first');pourStop();return}const t=total();if(t>=1){G.spill=.4;return}a=Math.min(a,1-t);const l=G.layers[G.layers.length-1];if(l&&l.i===G.sel)l.a+=a;else G.layers.push({i:G.sel,a})}
+function drain(a){G.tipped=1;while(a>0&&G.layers.length){const l=G.layers[G.layers.length-1];if(l.a>a){l.a-=a;a=0}else{a-=l.a;G.layers.pop()}}}
+let hold=null;
+function pourStop(){hold=null;pourSound(false);$('#pour').classList.remove('on');$('#tip').classList.remove('on')}
+function press(k){if(!G||G.st!=='pour')return;if(k==='pour'&&G.sel==null){toast('Pick a jar first');return}hold=k;G.ht=0;$('#'+k).classList.add('on')}
+for(const k of['pour','tip']){const b=$('#'+k);b.onpointerdown=e=>{e.preventDefault();press(k)};b.onclick=null}
+addEventListener('pointerup',pourStop);addEventListener('pointercancel',pourStop);addEventListener('blur',pourStop);document.addEventListener('visibilitychange',()=>{if(document.hidden)pourStop()});
+cv.onpointerdown=e=>{if(mode==='play'&&G&&G.st==='pour'&&Math.abs(e.clientX-L.botX)<L.bs*170&&e.clientY<L.botY)press('pour')};
+$('#drip').onpointerdown=e=>{e.preventDefault();if(G&&G.st==='pour'){const t=total();addLiquid(.01);if(total()>t){snd.drip();G.drop=.3}}};
+$('#serve').onclick=()=>{if(!G||G.st!=='pour')return;if(total()<.01){toast('The bottle’s empty!');snd.empty();return}pourStop();serve()};
+addEventListener('contextmenu',e=>e.preventDefault());
+
+/* how close was it? 2 = spot on, 1 = half works, 0 = disaster */
+function mark(q,layers){const g={};layers.forEach(l=>g[l.i]=(g[l.i]||0)+l.a);let err=0,wrong=null;for(const p of q.parts){err=Math.max(err,Math.abs((g[p.i]||0)-p.n/p.d));}for(const i in g)if(!q.parts.some(p=>p.i==i)&&g[i]>.015)wrong=+i;const tol=q.loose?.07:q.ticks>=8?.03:.036;return{err,wrong,r:wrong!=null?0:err<=tol?2:err<=.13?1:0,ace:err<.012}}
+function serve(){G.res=mark(G.q,G.layers);G.st='drink';G.t=0;off(true);snd.bell();$('#bub').hidden=true;setTimeout(()=>G&&snd.glug(),650)}
+function reveal(){const m=me(),q=G.q,r=G.res,w=WHO[G.c];G.st='done';G.t=0;G.n++;snd.poof();for(let i=0;i<14;i++)G.fx.push({x:L.cx+(Math.random()-.5)*150*L.s,y:L.fy-Math.random()*250*L.s,a:0,l:.5+Math.random()*.6,r:30+R(50),vx:(Math.random()-.5)*90,vy:-40-R(60),c:pick(['#cdbbe8','#e8e0f2','#a9d79a'])});
+ let say;if(r.r===2){G.look='c'+G.c+'_1';say=w.good}else if(r.r===1){G.look='c'+G.c+'_2';say=w.half}else if(r.wrong!=null||r.err>.4||Math.random()<.35){if(!G.gbag.length){G.gbag=GEN.map((_,i)=>i).sort(()=>Math.random()-.5);const un=G.gbag.filter(i=>!m.book.includes('g'+i));if(un.length)G.gbag=un}const g=G.gbag.pop();G.look='g'+g;say=GEN[g][0]}else{G.look='c'+G.c+'_3';say=w.bad}
+ let neu=false;if(r.r<2){if(!m.book.includes(G.look)){m.book.push(G.look);neu=true}if(!r.r)G.gut=1.6}
+ setTimeout(()=>{if(G&&G.st==='done')r.r===2?snd.good():noise(G.look)},260);
+ const b=$('#bub');b.innerHTML=`“${say}”`;b.hidden=false;let msg='';
+ if(r.r===2){G.perfect++;const pay=10+2*q.lv,tipc=r.ace?5:0;m.coins+=pay+tipc;G.take+=pay+tipc;G.coin=1;setTimeout(snd.coin,500);toast(r.ace?`Perfect! +${pay} and a ${tipc} gold tip`:`Spot on! +${pay} gold`,1500);if(q.lv===m.lv){m.pts++;m.miss=0;if(m.pts>=7&&m.lv<6){m.lv++;m.pts=0;G.up=LV[m.lv-1]}}else if(q.lv<m.lv)m.miss=0}
+ else{const k=JSON.stringify(q.dec||q.ml||q.parts.map(p=>[p.n,p.d]));if(r.wrong==null){G.miss[k]=G.miss[k]||{c:0,q};G.miss[k].c++;if(!q.lab)G.again.push({at:G.n+1,q});if(q.lv===m.lv){m.pts=Math.max(0,m.pts-1);if(++m.miss>=4&&m.lv>1){m.lv--;m.pts=4;m.miss=0}}}}
+ save();purse();prog();
+ if(r.r===2){const g=G;setTimeout(()=>{if(G!==g)return;if(G.up){toast('New orders: '+G.up,2400);snd.level();G.up=null;setTimeout(()=>G===g&&leave(),2300)}else leave()},G.rush?1100:2100)}
+ else{G.show=q;setTimeout(()=>{if(!G||G.st!=='done')return;const e=$('#why');e.innerHTML=(neu?'<div style="color:#8a2be2">New page in your book!</div>':'')+explain(q,r)+'<button class="big" id="nx">Next customer</button>';e.hidden=false;$('#nx').onclick=()=>{snd.tap();leave()}},G.rush?500:1100)}}
+function leave(){$('#why').hidden=true;$('#bub').hidden=true;G.show=null;G.st='leave';G.t=0}
+const say1=(q,p)=>q.dec||(q.ml?q.ml+'ml':fr(p.n,p.d)),plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function explain(q,r){const p=q.parts[0];if(r.wrong!=null)return`<b>Wrong jar!</b><div>That had ${ING[r.wrong][0]} in it. They wanted ${q.parts.map(p=>ING[p.i][0]).join(' and ')}.</div>`;
+ const g={};G.layers.forEach(l=>g[l.i]=(g[l.i]||0)+l.a);let h=r.r?'So close!':'Oh dear!',t;
+ if(q.parts.length>1){const u=q.parts.map(p=>p.n*q.ticks/p.d);t=`The gold lines show it. ${say1(q,p)} is ${plural(u[0],'line')} of ${ING[p.i][0]}, then ${u[0]===u[1]?'the same again':plural(u[1],'more line')} of ${ING[q.parts[1].i][0]}. That’s ${fr(u[0]+u[1],q.ticks)} altogether.`}
+ else{const d=(g[p.i]||0)-p.n/p.d,u=p.n*q.ticks/p.d;h+=d>0?' Too much.':' Not enough.';
+  if(q.ml)t=`A full bottle is 1,000ml, so with ${q.ticks} equal parts each one is ${1000/q.ticks}ml. ${q.ml}ml is ${plural(u,'part')}.`;
+  else if(q.dec)t=q.ticks===10?`${q.dec} means ${fr(p.n/10,10)}, so count up ${plural(u,'line')}.`:`${q.dec} is the same as ${fr(u,q.ticks)}, so count up ${plural(u,'line')}.`;
+  else if(q.loose)t=p.d===2?`${fr(1,2)} is exactly in the middle of the bottle.`:`Imagine the bottle split into ${p.d} equal parts. ${fr(p.n,p.d)} is ${p.n} of them. The gold line shows where.`;
+  else if(q.ticks===p.d)t=`The bottle has ${p.d} equal parts. ${fr(p.n,p.d)} means ${p.n} of them, so count up ${plural(p.n,'line')}.`;
+  else t=`${fr(p.n,p.d)} is the same as ${fr(u,q.ticks)}, so count up ${plural(u,'line')} out of ${q.ticks}.`}
+ return`<b>${h}</b><div>${t}</div>`}
+function endDay(){const m=me(),w=Object.values(G.miss).sort((a,b)=>b.c-a.c)[0];m.day++;save();let pr='Not a single one to practise. Show-off!';if(w)pr='One to practise: '+(w.q.parts.length>1?w.q.parts.map(p=>fr(p.n,p.d)).join(' and '):say1(w.q,w.q.parts[0]))+' of a bottle.';else if(G.perfect<8)pr='Check which jar you’ve picked before you pour.';
+ G.st='over';snd.good();veil(`<h2>Shop closed!</h2><p>Today’s takings</p><div class="huge">${G.take} gold</div><p>${G.perfect} of 8 potions perfect, ${8-G.perfect} ${G.perfect===7?'customer':'customers'} ruined.<br>${pr}</p><div class="row"><button class="big" id="ag">Next day</button><button class="big soft" id="sp">Spend gold</button><button class="big soft" id="hm">Home</button></div>`);$('#ag').onclick=()=>begin(false);$('#sp').onclick=()=>{home();buy()};$('#hm').onclick=home}
+function endRush(){const m=me(),n=G.perfect>m.rush;if(n)m.rush=G.perfect;save();pourStop();G.st='over';snd.good();veil(`<h2>${n?'New Rush Hour record!':'Time’s up!'}</h2><div class="huge">${G.perfect} perfect</div><p>You served ${G.n} and earned ${G.take} gold.${n?'':'<br>Your best is '+m.rush+'.'}</p><div class="row"><button class="big" id="ag">Again</button><button class="big soft" id="hm">Home</button></div>`);$('#ag').onclick=()=>begin(true);$('#hm').onclick=home}
+$('#quit').onclick=()=>{if(!G)return home();pourStop();const was=G;was.pause=1;veil('<h2>Shut the shop early?</h2><p>You keep all the gold you’ve earned.</p><div class="row"><button class="big" id="st">Keep serving</button><button class="big soft" id="hm">Go home</button></div>');$('#st').onclick=()=>{was.pause=0;$('#veil').hidden=true};$('#hm').onclick=home};
+
+/* ---- every frame ---- */
+function loop(ts){raf=requestAnimationFrame(loop);const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;time+=dt;if(G&&!G.pause)tick(dt);if(mode==='play'||Math.floor(time*20)!==Math.floor((time-dt)*20))draw()}
+function tick(dt){G.t+=dt;G.fx=G.fx.filter(f=>(f.a+=dt)<f.l);G.spill=Math.max(0,G.spill-dt);G.drop=Math.max(0,(G.drop||0)-dt);G.gut=Math.max(0,G.gut-dt);G.coin=Math.max(0,(G.coin||0)-dt);G.jar=Math.min(1,(G.jar||0)+dt*5);
+ if(G.rush&&G.st!=='over'){G.left-=dt;prog();if(G.left<=0)return endRush()}
+ if(G.st==='enter'&&G.t>(G.rush?.45:.9)){G.st='pour';G.t=0;off(false);$('#bub').innerHTML=(G.rush?'':`<div>“${WHO[G.c].ask}”</div>`)+orderHTML(G.q);$('#bub').hidden=false}
+ if(G.st==='pour'&&hold){G.ht+=dt;const v=.1+Math.min(1,G.ht*1.6)*.16;if(hold==='pour'){addLiquid(v*dt);pourSound(hold==='pour'&&total()<1,total())}else{drain(v*1.7*dt);pourSound(total()>0,.1)}}
+ if(G.st==='drink'&&G.t>1.55)reveal();if(G.st==='leave'&&G.t>(G.rush?.3:.6))next()}
+
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+function bgXY(x,y){return[L.bx+x*.7177*L.bg,L.by+y*.7177*L.bg]}// artwork position to screen
+function scene(){const x=X;x.fillStyle='#1f0f0b';x.fillRect(0,0,L.W,L.H);x.drawImage(IM.shop,L.bx,L.by,1200*L.bg,675*L.bg);const m=PEOPLE[S.who]?me():fresh(),z=L.bg*.7177,c=L.port?.47:1,P=(wx,wy)=>{const q=bgXY(836+(wx-836)*c,wy);return q};
+ // candle glow
+ for(const cx of[424,1291]){const q=bgXY(cx,100),f=(G&&G.gut>0?.15:.75)+Math.sin(time*9+cx)*.1+Math.sin(time*23+cx)*.07,r=150*z;const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,`rgba(255,190,70,${Math.max(0,.42*f)})`);g.addColorStop(1,'rgba(255,150,30,0)');x.fillStyle=g;x.fillRect(q[0]-r,q[1]-r,2*r,2*r)}
+ if(G&&G.gut>0){x.fillStyle=`rgba(10,5,20,${Math.min(.35,G.gut*.3)})`;x.fillRect(0,0,L.W,L.counter)}
+ const play=mode==='play',has=i=>m.own.includes(i);
+ if(has(1)){const q=P(250,325);spr(x,'d4',q[0],q[1],0,250*z)}
+ if(has(2)){const q=P(1478,345);spr(x,'d2',q[0],q[1],290*z)}
+ if(has(5)){const q=P(836,0);x.save();x.translate(q[0],0);x.rotate(Math.sin(time*.9)*.025);spr(x,'d5',0,(play&&!L.port?105:118)*z,0,250*z);x.restore()}
+ if(has(0)){const q=P(590,0);x.save();x.translate(q[0],0);x.rotate(Math.sin(time*1.1)*.05);spr(x,'d1',0,(110+Math.sin(time*.7)*12)*z,0,230*z);x.restore()}
+ if(!play){const by=(i,k,wx,h,base=690)=>{if(!has(i))return;const q=P(wx,base),b=1+Math.sin(time*2+wx)*.012;x.save();x.translate(q[0],q[1]);x.scale(1,b);spr(x,k,0,-h*z/2,0,h*z);x.restore()};by(3,'d3',215,215);by(4,'d0',1450,215);by(6,'d6',560,170,700);by(7,'d7',1120,210)}
+ else if(has(6)){const q=L.port?null:[L.W*.43,L.fy+8];if(q){x.save();x.translate(q[0],q[1]);x.scale(1,1+Math.sin(time*2)*.02);spr(x,'d6',0,-46*L.s,0,96*L.s);x.restore()}}}
+function bottle(x,i,bx,by,s,H,layers,o={}){const B=BOT[i],m=MAP['b'+i],I=IM[m[0]],ox=m[5],oy=m[6],y0=i===3?136-oy:0,c1=245-oy,c2=345-oy,hT=(c1-y0)*s,hB=(m[4]-c2)*s,pxT=(B.top-oy-y0)*s,pxB=(m[4]-(B.z-oy))*s;// stretch the straight middle so full-to-empty is exactly H
+ const mid=H+pxT+pxB-hT-hB,w=m[3]*s,cxs=[221,664,1110,1553][i],X0=bx-(cxs-ox)*s,top=by-hT-mid-hB;const D=(a,b,y,h)=>x.drawImage(I,m[1],m[2]+a,m[3],b-a,X0,y,w,h);D(y0,c1,top,hT+.5);D(c1,c2,top+hT,mid+.5);D(c2,m[4],top+hT+mid,hB);
+ if(i===3){x.fillStyle='#211a17';x.beginPath();x.ellipse(bx,top+2*s,73*s,15*s,0,0,7);x.fill();x.fillStyle='#7d7466';x.beginPath();x.ellipse(bx,top+3*s,62*s,9*s,0,0,7);x.fill()}
+ const zero=by-pxB,iw=(i===3?119:124)*s;let y=zero;x.save();x.globalAlpha=.9;
+ if(layers.length){x.beginPath();const r=16*s,b=zero+(i===1?0:10*s);x.moveTo(bx-iw,zero-H-20);x.lineTo(bx-iw,b-r);x.quadraticCurveTo(bx-iw,b,bx-iw+r,b);x.lineTo(bx+iw-r,b);x.quadraticCurveTo(bx+iw,b,bx+iw,b-r);x.lineTo(bx+iw,zero-H-20);x.closePath();x.clip();
+  layers.forEach((l,k)=>{const h=l.a*H,c=ING[l.i][1];x.fillStyle=c;x.fillRect(bx-iw,y-h,2*iw,h+(k?0:14*s));y-=h;x.fillStyle='rgba(255,255,255,.35)';x.fillRect(bx-iw,y,2*iw,2.5)});
+  x.fillStyle='rgba(255,255,255,.3)';for(let k=0;k<7;k++){const u=(time*.16*(1+k%3*.4)+k*.37)%1,hh=(zero-y)*u;x.beginPath();x.arc(bx+Math.sin(k*2.3)*iw*.75,zero-hh,(2+k%3)*1.3*s+.6,0,7);if(zero-y>10)x.fill()}
+  x.globalAlpha=.28;x.fillStyle='#fff';x.fillRect(bx-iw*.86,zero-H,iw*.13,H)}
+ x.restore();
+ if(o.q){const q=o.q,t=q.ticks,ln=(a,w2,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(bx-iw,zero-a*H);x.lineTo(bx-iw+w2,zero-a*H);x.stroke()};x.lineCap='round';
+  for(const pass of[['rgba(255,255,255,.85)',6.5],['#2a160a',3.2]]){ln(1,iw*.9,...pass);ln(0,iw*.9,...pass);for(let k=1;k<t;k++)ln(k/t,iw*(k*2===t?.75:.55),...pass)}
+  x.font=`900 ${Math.max(14,17*L.s)}px sans-serif`;x.textAlign='left';x.textBaseline='middle';const lab=(s1,a,c='#fff')=>{x.lineWidth=5;x.strokeStyle='#1b0d06';x.strokeText(s1,bx+(140*s),zero-a*H);x.fillStyle=c;x.fillText(s1,bx+(140*s),zero-a*H)};lab(q.ml?'1 litre':'full',1);lab('0',0);
+  if(q.lab&&t&&!o.show)for(let k=1;k<t;k++)lab(q.ml?k*1000/t+'ml':q.dec&&t===10?'0.'+k:k+'/'+t,k/t);
+  if(o.show){let a=0;const pulse=.75+Math.sin(time*6)*.25;q.parts.forEach(p=>{a+=p.n/p.d;x.globalAlpha=pulse;x.strokeStyle='#1b0d06';x.lineWidth=10;x.beginPath();x.moveTo(bx-iw-8,zero-a*H);x.lineTo(bx+iw+6,zero-a*H);x.stroke();x.strokeStyle='#ffd021';x.lineWidth=5.5;x.stroke();x.globalAlpha=1;lab(q.parts.length>1?'here':q.dec||(q.ml?q.ml+'ml':p.n+'/'+p.d),a,'#ffd95e')})}}
+ return{top,zero,y}}
+function draw(){scene();if(mode!=='play'||!G)return;const x=X,t=G.t,m=me(),q=G.q,sc=L.s;
+ // the customer: in through the door, hop on the counter, drink, change, leave
+ const k=G.look||'c'+G.c+'_0',door=bgXY(836,640);let px=L.cx,py=L.fy,z=L.cz,sq=1+Math.sin(time*2.6)*.012,flip=1,al=1;
+ if(G.st==='enter'||G.st==='leave'){const T=G.st==='enter'?(G.rush?.45:.9):(G.rush?.3:.6),u=G.st==='enter'?ease(t/T):1-ease(t/T);px=door[0]+(L.cx-door[0])*u;z=L.cz*(.5+.5*u);py=door[1]+(L.fy-door[1])*u-Math.abs(Math.sin(u*Math.PI*3))*26*sc-Math.sin(u*Math.PI)*30*sc;al=Math.min(1,u*4)}
+ if(G.rush&&G.st!=='over')G.bag.slice(0,2).reverse().forEach((c,i)=>{x.save();x.beginPath();x.rect(0,0,L.W,L.counter);x.clip();stand(x,'c'+c+'_0',door[0]-(i?25:105)*sc,door[1]+26*sc,L.cz*.42,1+Math.sin(time*3+i)*.02);x.restore()});
+ if(G.st==='drink'&&t>.6)sq=1+Math.sin(t*22)*.03;
+ if(G.st==='done'){const e=Math.min(1,t*3.5);sq*=1+Math.sin(Math.min(1,t*1.6)*Math.PI*3)*.12*(1-Math.min(1,t*1.6));if(k==='c0_3')py-=Math.min(L.fy-z*310-30,ease(t/3)*60*sc)+Math.sin(time*2)*10*sc;if(k==='g4')sq*=1+Math.sin(time*12)*.05;if(k==='g6')px+=Math.sin(time*3)*16*sc;if(k==='c7_1')px+=Math.sin(time*7)*12*sc}
+ if(G.st!=='over'){x.globalAlpha=al*.35;x.fillStyle='#000';x.beginPath();x.ellipse(px,Math.max(py,G.st==='done'?L.fy:py)-2,95*z,12*z,0,0,7);x.fill();x.globalAlpha=al;
+  const mp=MAP[k],fitz=Math.min(z,(L.W*(L.port?.5:.345))/mp[3]);let sx=px;const lft=sx-mp[5]*fitz;if(lft<4&&G.st!=='enter'&&G.st!=='leave')sx+=4-lft;stand(x,k,sx,py,fitz,sq,flip);x.globalAlpha=1}
+ for(const f of G.fx){x.globalAlpha=Math.max(0,1-f.a/f.l)*.8;x.fillStyle=f.c;x.beginPath();x.arc(f.x+f.vx*f.a,f.y+f.vy*f.a,f.r*sc*(.5+f.a),0,7);x.fill()}x.globalAlpha=1;
+ // the bottle
+ if(G.st==='over')return;const dr=G.st==='drink';
+ if(dr||G.st==='leave'||G.st==='done'&&!G.show){if(dr){const u=ease(t/.55),e=ease((t-.65)/.8),bx=L.botX+(L.cx+95*sc-L.botX)*u,by=L.botY+(L.fy-120*sc-L.botY)*u;x.save();x.translate(bx,by);x.scale(1-.45*u,1-.45*u);x.rotate(-1.9*ease((t-.4)/.35));bottle(x,m.bot,0,0,L.bs,L.bh,G.layers.map(l=>({i:l.i,a:l.a*(1-e)})));x.restore()}
+  if(G.coin>0){for(let i=0;i<3;i++){const u=ease((1-G.coin)*1.3-i*.1);if(u>0&&u<1)spr(x,'coins',L.cx+80*sc+(L.W-90-L.cx)*u,L.fy-60*sc-(L.fy-90)*u-Math.sin(u*3.14)*60,54*sc)}}return}
+ const B=bottle(x,m.bot,L.botX,L.botY,L.bs,L.bh,G.layers,{q,show:!!G.show});
+ if(G.st==='pour'&&G.sel!=null){const js=L.port?.84:.82,jw=152*js*L.s,jh=174*js*L.s,jy=Math.max(jh/2+2,B.top-jh/2-2)-(1-ease(G.jar))*40+(hold==='pour'?Math.sin(time*40)*1:0),tapY=jy+jh/2-2,c=ING[G.sel][1];
+  if(hold==='pour'&&total()<1||G.spill>0){x.fillStyle=c;const w=(6+Math.min(1,G.ht||0)*5)*L.s;x.beginPath();for(let i=0;i<=8;i++){const yy=tapY+(B.y-tapY)*i/8;x.lineTo(L.botX-w/2+Math.sin(time*18+i)*1.2,yy)}for(let i=8;i>=0;i--){const yy=tapY+(B.y-tapY)*i/8;x.lineTo(L.botX+w/2+Math.sin(time*18+i+1)*1.2,yy)}x.fill()}
+  if(G.drop>0){const u=1-G.drop/.3;x.fillStyle=c;x.beginPath();x.arc(L.botX,tapY+(B.y-tapY)*u*u,5*L.s,0,7);x.fill()}
+  spr(x,'j'+G.sel,L.botX,jy,jw,jh)}
+ if(G.spill>0){x.fillStyle=ING[G.sel==null?0:G.sel][1];for(let i=0;i<6;i++){const u=1-G.spill/.4;x.beginPath();x.arc(L.botX+(i-2.5)*26*sc*(1+u),B.top+u*u*90-Math.sin(u*3)*20,5*sc,0,7);x.fill()}}
+ if(hold==='tip'&&total()>0){x.fillStyle=ING[G.layers[G.layers.length-1].i][1];for(let i=0;i<5;i++){const u=(time*2.4+i/5)%1;x.beginPath();x.arc(L.botX+92*sc+u*34*sc,B.top+20*sc+u*u*170*sc,5*sc,0,7);x.fill()}}}
+
+/* little pictures on the buttons */
+function btnArt(){for(const[b,k]of[['#drip','drop'],['#tip','plug'],['#serve','bell']]){const c=document.createElement('canvas');icon(c,k,64,48);$(b).prepend(c)}}
+const hub=new URLSearchParams(location.search).get('home');if(hub&&/^https?:/.test(hub)){$('#hub').hidden=false;$('#hub').onclick=()=>location.href=hub}
+IM.p4.addEventListener('load',btnArt);
+/* keep the game on the tablet so it works offline (see ../sw.js) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('roflo-games-v1')).then(async c=>{const b=new URL('.',location.href).href;await c.add(location.origin+location.pathname);for(const f of['p0','p1','p2','p3','p4','shop'])if(!await c.match(b+f+'.webp'))await c.add(b+f+'.webp')}).catch(()=>{})}
+</script>
+</body>
+</html>
