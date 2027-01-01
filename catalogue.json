@@ -10,6 +10,7 @@
   {"id":"snake","emoji":"🐍","name":"Greedy Snake","url":"https://samt131.github.io/roflo-play/games/snake/index.html"},
   {"id":"potion","emoji":"⚗️","name":"Potion Shop","url":"https://samt131.github.io/roflo-play/games/potion/index.html"},
   {"id":"lab","emoji":"🔬","name":"Monster Lab","url":"https://samt131.github.io/roflo-play/games/lab/lab.html"},
+  {"id":"isle","emoji":"🏝️","name":"Treasure Island","url":"https://samt131.github.io/roflo-play/games/isle/index.html"},
   {"id":"camera","emoji":"📷","name":"Camera","url":"../camera/index.html"},
   {"id":"maths","emoji":"🎸","name":"Rock Stars","url":"roflo://app/com.ttrockstars.app"},
   {"id":"music","emoji":"🎵","name":"Music","url":"../music/index.html"},
