@@ -8,7 +8,7 @@
   {"id":"knight","emoji":"🐉","name":"Knight vs Dragon","url":"https://samt131.github.io/roflo-play/games/knight/index.html"},
   {"id":"jigsaw","emoji":"🏺","name":"History Jigsaws","url":"https://samt131.github.io/roflo-play/games/jigsaw/index.html"},
   {"id":"snake","emoji":"🐍","name":"Greedy Snake","url":"https://samt131.github.io/roflo-play/games/snake/index.html"},
-  {"id":"potion","emoji":"⚗️","name":"Potion Shop","url":"https://samt131.github.io/roflo-play/games/potion/shop.html"},
+  {"id":"potion","emoji":"⚗️","name":"Potion Shop","url":"https://samt131.github.io/roflo-play/games/potion/potion.html"},
   {"id":"lab","emoji":"🔬","name":"Monster Lab","url":"https://samt131.github.io/roflo-play/games/lab/lab.html"},
   {"id":"isle","emoji":"🏝️","name":"Treasure Island","url":"https://samt131.github.io/roflo-play/games/isle/play.html"},
   {"id":"camera","emoji":"📷","name":"Camera","url":"../camera/index.html"},
