@@ -1,6 +1,6 @@
 // Shared offline helper for every ROFLO game under /games/.
-// Opens the saved copy straight away, then quietly refreshes it when online,
-// so an updated game appears the next time it is opened.
+// Game pages: use the newest version when online (waits up to 2.5 seconds),
+// otherwise the saved copy. Pictures and sounds: saved copy first, refreshed quietly.
 const CACHE='roflo-games-v1';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -16,5 +16,11 @@ self.addEventListener('fetch',e=>{
     return r;
   });
   e.waitUntil(fresh.catch(()=>{}));
-  e.respondWith(caches.open(CACHE).then(c=>c.match(key)).then(hit=>hit||fresh));
+  const saved=()=>caches.open(CACHE).then(c=>c.match(key));
+  if(e.request.mode==='navigate')e.respondWith((async()=>{
+    const slow=new Promise(r=>setTimeout(r,2500));
+    const got=await Promise.race([fresh.then(r=>r.ok?r:null).catch(()=>null),slow]);
+    return got||(await saved())||fresh;
+  })());
+  else e.respondWith(saved().then(hit=>hit||fresh));
 });
